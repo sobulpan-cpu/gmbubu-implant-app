@@ -2,7 +2,10 @@
 name: APK 만들기
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,3 +21,9 @@ jobs:
         with:
           name: gwangmyeong-bubu-implant-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: APK를 apk 브랜치에 저장
+        run: |
+          mkdir -p /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/gmbubu-implant.apk
+          cd /tmp/out && git init -q -b apk && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "APK ${GITHUB_SHA::7}" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk
