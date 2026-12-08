@@ -1,0 +1,125 @@
+package kr.gmbubu.implant;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * 앱 첫 화면. 임플란트 수첩 화면(assets/www/index.html)을 띄우고,
+ * 화면 쪽 자바스크립트가 부를 수 있는 기능(Android.xxx)을 붙입니다.
+ */
+public class MainActivity extends Activity {
+
+    private static final int REQ_NOTI = 10;
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getActionBar() != null) getActionBar().hide();  // 화면 쪽에 자체 머리글이 있음
+        web = new WebView(this);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);      // 수첩 기록을 휴대폰 안에 저장
+        s.setAllowFileAccess(true);
+        s.setTextZoom(100);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                openExternal(u);
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "Android");
+        web.loadUrl("file:///android_asset/www/index.html");
+
+        askNotificationPermission();
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTI);
+        }
+    }
+
+    private void openExternal(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    /** 화면(자바스크립트)에서 window.Android.메서드() 로 부르는 기능들 */
+    private class Bridge {
+
+        @JavascriptInterface
+        public String clinic() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("name", Clinic.NAME);
+                o.put("url", Clinic.HOMEPAGE_URL);
+                o.put("phone", Clinic.PHONE);
+            } catch (JSONException ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void openHomepage(String path) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(MainActivity.this, HomepageActivity.class);
+                String url = Clinic.HOMEPAGE_URL;
+                if (path != null && !path.isEmpty()) url = url.replaceAll("/+$", "") + "/" + path.replaceAll("^/+", "");
+                i.putExtra(HomepageActivity.EXTRA_URL, url);
+                startActivity(i);
+            });
+        }
+
+        @JavascriptInterface
+        public void call() {
+            if (Clinic.PHONE.isEmpty()) return;
+            runOnUiThread(() -> openExternal(Uri.parse("tel:" + Clinic.PHONE)));
+        }
+
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(send, "임플란트 기록 보내기"));
+            });
+        }
+
+        /** json: [{"t":알림시각(밀리초),"title":"...","body":"..."}] */
+        @JavascriptInterface
+        public void scheduleRecalls(String json) {
+            RecallScheduler.save(MainActivity.this, json);
+            RecallScheduler.apply(MainActivity.this);
+        }
+    }
+}

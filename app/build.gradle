@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'kr.gmbubu.implant'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'kr.gmbubu.implant'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// 외부 라이브러리 없이 안드로이드 기본 기능만 씁니다.
+dependencies {
+}

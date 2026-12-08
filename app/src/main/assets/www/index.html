@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>광명부부치과 임플란트 수첩</title>
+<meta name="claude:search" content="환자용 임플란트 수첩 앱 시제품. 치아 배열 그림에서 임플란트 위치를 누르면 픽스처, 어버트먼트, 보철, 스크류 정보와 보증 기간을 보고, 위험도에 따라 정기점검 일정을 계산하고, 다른 치과에 보여줄 요약과 QR을 만든다. 휴대폰 화면 형태의 파란색 의료 앱 목업.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 임상적인 앱, 환자가 안심하고 보는 톤
+   IDEA: 제조사 종이 임플란트 패스포트를 휴대폰 속 수첩으로
+   PICTURE: 위아래 치아 배열 그림, 임플란트 자리가 파랗게 표시
+   COLOUR and TYPE: 흰 바탕, 코발트 #2747d9, 잉크 #0f1b2d, 알림 코랄 #f0563a / IBM Plex Sans KR
+   LAYOUT: 휴대폰 한 열(최대 440px), 아래 탭 3개 */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0b1220);--card:light-dark(#fff,#141d2e);--ink:light-dark(#0f1b2d,#e8edf6);--mute:light-dark(#5b6678,#97a3b6);--line:light-dark(#e2e7ef,#243049);--blue:light-dark(#2747d9,#7d95ff);--blue2:light-dark(#e7ecff,#1c2850);--alert:light-dark(#d9432a,#ff7a5e);--alert2:light-dark(#fff0ec,#3a1d18);--tooth:light-dark(#f4f6fa,#1b2539)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;padding-bottom:84px;box-shadow:0 0 0 1px var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 6px}
+header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+.who{font-size:13px;color:var(--mute);margin-top:2px}
+.add{width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:26px;line-height:1}
+.sample{margin:4px 18px 0;font-size:13px;color:var(--mute)}
+</style>
+<header>
+  <div><h1 id="title">내 임플란트</h1><div class="who" id="who"></div></div>
+  <button class="add" id="addBtn" aria-label="임플란트 추가">+</button>
+</header>
+<p class="sample" id="sampleNote">처음 보이는 세 개는 예시입니다. <button id="clearSample" style="border:0;background:none;color:var(--blue);text-decoration:underline;padding:0;min-height:0;font-size:13px">예시 지우기</button></p>
+
+<style>
+.view{display:none;padding:10px 18px 24px}.view.on{display:block}
+.arch{margin:6px 0 4px;background:var(--tooth);border-radius:20px;padding:8px 6px}
+.arch svg{display:block;width:100%;height:auto}
+.arch .t{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.arch .t.imp{fill:var(--blue);stroke:var(--blue)}
+.arch .t.sel{stroke:var(--alert);stroke-width:3}
+.arch text{font-size:9px;fill:var(--mute);text-anchor:middle}
+.arch .imp+text{fill:#fff;font-weight:700}
+.arch g.k{cursor:pointer}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 6px}
+.next{display:flex;gap:12px;align-items:center;margin:14px 0;background:var(--alert2);border-radius:16px;padding:14px 16px}
+.next b{font-size:28px;line-height:1;color:var(--alert);white-space:nowrap}
+.next.ok{background:var(--blue2)}.next.ok b{color:var(--blue)}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px}
+.item.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.num{flex:none;width:44px;height:44px;border-radius:12px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:700}
+.item .b{font-weight:600}
+</style>
+<section class="view on" id="v-home">
+  <div class="arch"><svg id="archSvg" viewBox="0 0 400 230" role="img" aria-label="치아 배열 그림"></svg>
+  <div class="legend"><span>오른쪽</span><span>위 · 아래 (치아 번호)</span><span>왼쪽</span></div></div>
+  <div id="nextBox"></div>
+  <div class="list" id="list"></div>
+  <div id="detail"></div>
+</section>
+
+<style>
+.dl{margin-top:14px}
+.dl h2{font-size:20px;margin:0 0 2px;line-height:1.2}
+.grp{margin-top:14px}
+.grp h3{font-size:13px;font-weight:600;color:var(--blue);margin:0 0 6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row span:first-child{color:var(--mute);flex:none}
+.row span:last-child{text-align:right;font-weight:500}
+.warr{margin-top:12px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.warr i{display:block;height:100%;background:var(--blue)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.del{color:var(--alert)}
+</style>
+
+<style>
+.risk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.lvl{font-weight:700}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl .d{font-weight:700;white-space:nowrap;font-size:15px}
+.tl .past .d,.tl .past .w{color:var(--mute);font-weight:400}
+.tl .due .d{color:var(--alert)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--blue2);color:var(--blue);margin-right:4px;white-space:nowrap}
+.h2{font-size:18px;margin:18px 0 6px}
+</style>
+<section class="view" id="v-recall">
+  <h2 class="h2" style="margin-top:4px">나의 위험 요인</h2>
+  <p class="small mute" style="margin:0">하나라도 있으면 점검 주기가 짧아집니다.</p>
+  <div class="risk" id="risk"></div>
+  <p>현재: <span class="lvl" id="lvl"></span></p>
+  <h2 class="h2">다가오는 점검</h2>
+  <ul class="tl" id="tl"></ul>
+  <p class="small mute">주기: 보철 후 1~2주 1회, 첫 1년 3개월마다, 1년째 X-ray 비교, 이후 저위험 6개월·고위험 3개월마다. 최종 주기는 담당 치과가 정합니다.</p>
+</section>
+
+<style>
+.share{margin-top:4px}
+.qr{display:grid;place-items:center;background:#fff;border-radius:16px;padding:16px;margin:12px 0}
+.qr img,.qr canvas{width:200px;height:200px;image-rendering:pixelated}
+pre.sum{white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans KR",sans-serif;background:var(--tooth);border-radius:12px;padding:12px;margin:0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<section class="view" id="v-share">
+  <div class="share">
+    <h2 class="h2" style="margin-top:4px">다른 치과에 보여주기</h2>
+    <p class="small mute" style="margin:0">처음 가는 치과에서 이 화면이나 QR을 보여주면, X-ray로 브랜드를 추측할 필요가 없어요.</p>
+    <div class="qr" id="qr"><span class="small" style="color:#5b6678">QR 준비 중…</span></div>
+    <pre class="sum" id="sum"></pre>
+    <div class="acts"><button class="btn pri" id="sendBtn" hidden>카톡·문자로 보내기</button><button class="btn" id="copyBtn">요약 복사</button></div>
+    <p class="small mute">시제품에서는 QR에 요약 글을 바로 담습니다. 실제 앱에서는 기간이 정해진 공유 링크가 들어갑니다.</p>
+  </div>
+</section>
+
+<style>
+.clin{background:var(--blue);color:#fff;border-radius:20px;padding:22px 20px;margin-top:4px}
+.clin h2{margin:0;font-size:24px;line-height:1.15}
+.clin p{margin:6px 0 0;opacity:.85;font-size:15px}
+.big{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;font-size:17px;text-align:left;text-decoration:none;color:var(--ink)}
+.big span.small{font-weight:400}
+</style>
+<section class="view" id="v-clinic">
+  <div class="clin"><h2 id="cName">광명부부치과</h2><p>임플란트 점검은 다니시던 치과에서 받으세요.</p></div>
+  <a class="big" id="cHome" href="#">홈페이지 보기<span aria-hidden="true">›</span></a>
+  <a class="big" id="cCall" href="#">전화로 점검 예약<span class="small mute" id="cPhone"></span></a>
+  <a class="big" id="cCare" href="#">임플란트 관리 안내<span aria-hidden="true">›</span></a>
+  <a class="big" id="cVisit" href="#">오시는 길<span class="small mute">경북 청도군 청도읍 청화로 149</span></a>
+  <p class="small mute">이 앱의 기록은 이 휴대폰 안에만 저장되며 치과 서버로 보내지지 않습니다.</p>
+</section>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(420px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+form.f{padding:18px;display:grid;gap:10px;max-height:86vh;overflow:auto}
+form.f h2{margin:0;font-size:20px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.f input,.f select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--card)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f .sec{font-size:13px;font-weight:600;color:var(--blue);margin-top:6px}
+</style>
+<dialog id="dlg"><form class="f" id="form">
+  <h2 id="fTitle">임플란트 추가</h2>
+  <div class="two">
+    <label>치아 번호<select name="tooth" id="fTooth" required></select></label>
+    <label>시술 치과<input name="clinic" placeholder="예: OO치과"></label>
+  </div>
+  <div class="sec">픽스처</div>
+  <div class="two">
+    <label>제조사<input name="brand" list="brands" required></label>
+    <label>모델<input name="model"></label>
+    <label>직경 (mm)<input name="dia" inputmode="decimal"></label>
+    <label>길이 (mm)<input name="len" inputmode="decimal"></label>
+  </div>
+  <label>LOT 번호<input name="lot"></label>
+  <div class="sec">어버트먼트 · 보철</div>
+  <div class="two">
+    <label>어버트먼트<input name="abut"></label>
+    <label>보철 유지 방식<select name="ret"><option>스크류 유지</option><option>시멘트 유지</option><option>가철식</option></select></label>
+    <label>보철 재료<input name="crown" placeholder="예: 지르코니아"></label>
+    <label>스크류 토크 (Ncm)<input name="torque" inputmode="numeric"></label>
+  </div>
+  <div class="sec">날짜 · 보증</div>
+  <div class="two">
+    <label>식립일<input type="date" name="surg" required></label>
+    <label>보철 장착일<input type="date" name="pros"></label>
+  </div>
+  <label>보증 기간 (년)<input name="warr" inputmode="numeric" placeholder="치과에 확인"></label>
+  <div class="acts"><button type="button" class="btn" id="cancel">취소</button><button class="btn pri">저장</button></div>
+</form></dialog>
+<datalist id="brands"><option>오스템</option><option>덴티움</option><option>메가젠</option><option>네오바이오텍</option><option>스트라우만</option><option>노벨바이오케어</option><option>덴츠플라이 시로나</option></datalist>
+
+<style>
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{min-height:56px;border:0;background:none;color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:2px;border-radius:12px}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+nav.tabs button.on{color:var(--blue);font-weight:600}
+</style>
+<nav class="tabs">
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24"><path d="M7 3c-2 0-3 2-3 4 0 3 1 5 2 8s1 6 3 6 2-4 3-4 1 4 3 4 2-3 3-6 2-5 2-8c0-2-1-4-3-4-2 0-3 1-5 1S9 3 7 3z"/></svg>내 임플란트</button>
+  <button data-v="recall"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>점검 일정</button>
+  <button data-v="share"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3"/></svg>공유</button>
+  <button data-v="clinic"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12z"/><path d="M12 10v6M9 13h6"/></svg>우리 치과</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='implant-notebook-v1';
+const SAMPLE={name:'김예시',risk:{smoke:false,diab:false,perio:true,hard:false},items:[
+ {id:'a',tooth:36,clinic:'광명부부치과',brand:'오스템',model:'TS III SA',dia:'4.5',len:'10',lot:'TSA-2503-1182',abut:'트랜스퍼 어버트먼트',ret:'스크류 유지',crown:'지르코니아',torque:'30',surg:'2025-03-10',pros:'2025-07-02',warr:'10'},
+ {id:'b',tooth:46,clinic:'광명부부치과',brand:'스트라우만',model:'BLT Roxolid SLActive',dia:'4.1',len:'10',lot:'XK8812',abut:'Variobase',ret:'스크류 유지',crown:'지르코니아',torque:'35',surg:'2026-06-15',pros:'2026-10-20',warr:'10'},
+ {id:'c',tooth:14,clinic:'광명부부치과',brand:'덴티움',model:'SuperLine',dia:'4.0',len:'11.5',lot:'',abut:'일반 어버트먼트',ret:'시멘트 유지',crown:'PFM',torque:'',surg:'2022-11-02',pros:'2023-05-18',warr:'5'}]};
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.items))st=JSON.parse(JSON.stringify(SAMPLE));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let sel=st.items[0]?.id||null, editId=null;
+
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+const addM=(d,m)=>{const r=new Date(d.getFullYear(),d.getMonth()+m,d.getDate());if(r.getDate()!==d.getDate())r.setDate(0);return r};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+const days=(a,b)=>Math.round((b-a)/864e5);
+const high=()=>Object.values(st.risk).some(Boolean);
+
+function schedule(it){
+  const p=pd(it.pros);if(!p)return[];
+  const ev=[{d:addD(p,14),w:'보철 장착 후 점검',c:'교합, 스크류 풀림, 음식물 끼임'}];
+  for(const m of [3,6,9])ev.push({d:addM(p,m),w:'첫 1년 정기점검',c:'잇몸 출혈, 탐침 깊이, 위생 교육'});
+  ev.push({d:addM(p,12),w:'1년 점검 + X-ray',c:'기준 X-ray와 비교해 뼈 소실 확인'});
+  const step=high()?3:6;
+  for(let m=12+step;m<=12+48;m+=step)ev.push({d:addM(p,m),w:'유지관리 점검',c:'전문가 세정, 스크류, 보철 마모'});
+  return ev.map(e=>({...e,it}));
+}
+function allEvents(){return st.items.flatMap(schedule).sort((a,b)=>a.d-b.d)}
+function nextEvent(){
+  // 시제품 가정: 오늘 이전 일정은 다녀온 것으로 봄
+  return allEvents().find(e=>e.d>=today)||null;
+}
+
+/* 치아 배열 */
+const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+function arch(){
+  const imp=new Map(st.items.map(i=>[+i.tooth,i]));let h='';
+  const draw=(arr,cy,dir)=>arr.forEach((n,i)=>{
+    const t=(i-7.5)/7.5,x=200+t*178,y=cy+dir*(1-t*t)*-62,w=Math.abs(t)>.6?24:Math.abs(t)>.3?21:19;
+    const it=imp.get(n),cls='t'+(it?' imp':'')+(it&&it.id===sel?' sel':'');
+    h+=`<g class="k" data-t="${n}" ${it?`data-id="${esc(it.id)}" tabindex="0" role="button" aria-label="${n}번 임플란트"`:''}><rect class="${cls}" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="8"/><text x="${x}" y="${y+3}">${n}</text></g>`;
+  });
+  draw(UP,92,1);draw(LO,138,-1);
+  $('#archSvg').innerHTML=h;
+}
+$('#archSvg').addEventListener('click',e=>{const g=e.target.closest('g[data-id]');if(g){sel=g.dataset.id;render()}else{const k=e.target.closest('g.k');if(k)openForm(null,+k.dataset.t)}});
+$('#archSvg').addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest('g[data-id]');if(g){sel=g.dataset.id;render()}}});
+
+function nextBox(){
+  const n=nextEvent();
+  if(!n){$('#nextBox').innerHTML=st.items.length?'<div class="next ok"><div>보철 장착일을 넣으면 점검 일정이 계산돼요.</div></div>':'';return}
+  const dd=days(today,n.d),lab=dd<0?`${-dd}일 지남`:dd===0?'오늘':`D-${dd}`;
+  $('#nextBox').innerHTML=`<div class="next ${dd>30?'ok':''}"><b>${lab}</b><div><div style="font-weight:600">${n.it.tooth}번 · ${esc(n.w)}</div><div class="small mute">${fmt(n.d)} · ${esc(n.it.clinic||'담당 치과')}</div></div></div>`;
+}
+function list(){
+  $('#list').innerHTML=st.items.length?[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`<button class="item ${i.id===sel?'sel':''}" data-id="${esc(i.id)}"><span class="num">${esc(i.tooth)}</span><span><span class="b">${esc(i.brand)} ${esc(i.model)}</span><br><span class="small mute">Ø${esc(i.dia||'-')} × ${esc(i.len||'-')}mm · ${esc(i.ret)}</span></span></button>`).join(''):'<p class="mute">아직 등록된 임플란트가 없어요. 오른쪽 위 + 를 눌러 추가하세요.</p>';
+}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){sel=b.dataset.id;render();$('#detail').scrollIntoView({behavior:'smooth',block:'start'})}});
+
+function detail(){
+  const i=st.items.find(x=>x.id===sel);if(!i){$('#detail').innerHTML='';return}
+  const r=(k,v)=>`<div class="row"><span>${k}</span><span>${esc(v||'-')}</span></div>`;
+  let w='';const s=pd(i.surg);
+  if(s&&+i.warr){const end=addM(s,12*+i.warr),tot=days(s,end),left=days(today,end),pct=Math.max(0,Math.min(100,100*left/tot));
+    w=`<div class="grp"><h3>보증</h3>${r('만료일',fmt(end))}${r('남은 기간',left>0?`${Math.floor(left/365)}년 ${Math.floor(left%365/30)}개월`:'만료됨')}<div class="warr"><i style="width:${pct}%"></i></div></div>`}
+  $('#detail').innerHTML=`<div class="dl card"><h2>${esc(i.tooth)}번 임플란트</h2><div class="small mute">${esc(i.clinic||'')}</div>
+  <div class="grp"><h3>픽스처</h3>${r('제조사',i.brand)}${r('모델',i.model)}${r('크기',i.dia?`Ø${i.dia} × ${i.len}mm`:'')}${r('LOT',i.lot)}</div>
+  <div class="grp"><h3>어버트먼트 · 보철</h3>${r('어버트먼트',i.abut)}${r('유지 방식',i.ret)}${r('보철 재료',i.crown)}${r('스크류 토크',i.torque?i.torque+' Ncm':'')}</div>
+  <div class="grp"><h3>날짜</h3>${r('식립일',s?fmt(s):'')}${r('보철 장착일',i.pros?fmt(pd(i.pros)):'')}</div>${w}
+  <div class="acts"><button class="btn" data-a="edit">수정</button><button class="btn del" data-a="del">삭제</button></div></div>`;
+}
+let delArm=false;
+$('#detail').addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='edit')openForm(sel);
+  if(a==='del'){if(!delArm){delArm=true;e.target.textContent='한 번 더 누르면 삭제';setTimeout(()=>{delArm=false;detail()},3000);return}
+    st.items=st.items.filter(x=>x.id!==sel);sel=st.items[0]?.id||null;delArm=false;save();render();toast('삭제했어요')}});
+
+/* 리콜 */
+const RISK=[['smoke','흡연'],['diab','당뇨'],['perio','치주염 병력'],['hard','청소 어려운 보철']];
+function recall(){
+  $('#risk').innerHTML=RISK.map(([k,l])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${st.risk[k]?'checked':''}>${l}</label>`).join('');
+  $('#lvl').textContent=high()?'고위험 · 2년째부터 3개월마다':'저위험 · 2년째부터 6개월마다';
+  $('#lvl').style.color=high()?'var(--alert)':'var(--blue)';
+  const ev=allEvents(),from=addD(today,-60),up=ev.filter(e=>e.d>=from).slice(0,10);
+  $('#tl').innerHTML=up.length?up.map(e=>{const dd=days(today,e.d);return `<li class="${dd<0?'past':dd<=30?'due':''}"><span class="d">${fmt(e.d).slice(2)}</span><span><span class="tag">${esc(e.it.tooth)}번</span><span class="w" style="font-weight:600">${esc(e.w)}</span><br><span class="small mute">${esc(e.c)}</span></span></li>`}).join(''):'<li><span></span><span class="mute">등록된 일정이 없어요.</span></li>';
+}
+$('#risk').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){st.risk[k]=e.target.checked;save();render()}});
+
+/* 공유 */
+function summary(){
+  return `[임플란트 기록] ${st.name}\n`+[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`#${i.tooth} ${i.brand} ${i.model} Ø${i.dia||'-'}x${i.len||'-'}mm LOT ${i.lot||'-'}\n  어버트먼트 ${i.abut||'-'} / ${i.ret} / ${i.crown||'-'} / 토크 ${i.torque||'-'}Ncm\n  식립 ${i.surg||'-'} · 보철 ${i.pros||'-'} · ${i.clinic||'-'}`).join('\n');
+}
+function share(){
+  const s=summary();$('#sum').textContent=s;
+  try{const q=qrcode(0,'L');qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];q.addData(s,'Byte');q.make();$('#qr').innerHTML=q.createImgTag(4,8)}
+  catch(e){$('#qr').innerHTML='<span class="small" style="color:#5b6678">QR을 만들 수 없어요. 요약 복사를 써 주세요.</span>'}
+}
+$('#copyBtn').addEventListener('click',()=>navigator.clipboard.writeText(summary()).then(()=>toast('복사했어요')).catch(()=>toast('복사가 막혔어요. 글을 길게 눌러 복사하세요')));
+
+/* 폼 */
+const dlg=$('#dlg'),form=$('#form');
+$('#fTooth').innerHTML=[...UP,...LO].sort((a,b)=>a-b).map(n=>`<option>${n}</option>`).join('');
+function openForm(id,tooth){
+  editId=id;form.reset();$('#fTitle').textContent=id?'임플란트 수정':'임플란트 추가';
+  const i=st.items.find(x=>x.id===id);
+  if(i)for(const[k,v]of Object.entries(i))if(form.elements[k])form.elements[k].value=v;
+  if(tooth)form.elements.tooth.value=tooth;
+  dlg.showModal();
+}
+$('#addBtn').addEventListener('click',()=>openForm(null));
+$('#cancel').addEventListener('click',()=>dlg.close());
+form.addEventListener('submit',e=>{e.preventDefault();
+  const o=Object.fromEntries(new FormData(form));o.tooth=+o.tooth;
+  if(editId){Object.assign(st.items.find(x=>x.id===editId),o)}else{o.id=Date.now().toString(36);st.items.push(o);editId=o.id}
+  sel=editId;save();dlg.close();go('home');render();toast('저장했어요')});
+
+/* 탭 */
+function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#title').textContent={home:'내 임플란트',recall:'점검 일정',share:'공유',clinic:'우리 치과'}[v];window.scrollTo(0,0)}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+function render(){$('#who').textContent=`${CL.name} · 임플란트 ${st.items.length}개`;$('#sampleNote').hidden=!st.items.some(i=>['a','b','c'].includes(i.id));arch();nextBox();list();detail();recall();share();pushAlarms()}
+/* 안드로이드 연결 */
+const A=window.Android;
+let CL={name:'광명부부치과',url:'',phone:''};
+try{if(A)CL=Object.assign(CL,JSON.parse(A.clinic()))}catch(e){}
+$('#cName').textContent=CL.name;$('#cPhone').textContent=CL.phone||'번호 미등록';
+const home=p=>{if(A)A.openHomepage(p||'');else if(CL.url)location.href=CL.url+(p?'/'+p:'')};
+$('#cHome').addEventListener('click',e=>{e.preventDefault();home()});
+$('#cCare').addEventListener('click',e=>{e.preventDefault();home('#implant-care')});
+$('#cVisit').addEventListener('click',e=>{e.preventDefault();home('#visit')});
+$('#cCall').addEventListener('click',e=>{e.preventDefault();if(A)A.call()});
+if(A){$('#sendBtn').hidden=false;$('#sendBtn').addEventListener('click',()=>A.share(summary()))}
+$('#clearSample').addEventListener('click',()=>{st.items=st.items.filter(i=>!['a','b','c'].includes(i.id));sel=st.items[0]?.id||null;save();render();toast('예시를 지웠어요')});
+// 점검 7일 전 오전 10시, 당일 오전 9시에 알림
+function pushAlarms(){if(!A||!A.scheduleRecalls)return;const now=Date.now(),out=[];
+  for(const e of allEvents()){
+    const pre=new Date(e.d.getFullYear(),e.d.getMonth(),e.d.getDate()-7,10),day=new Date(e.d.getFullYear(),e.d.getMonth(),e.d.getDate(),9);
+    const tx=`${e.it.tooth}번 임플란트 · ${e.w}`;
+    if(+pre>now)out.push({t:+pre,title:`다음 주 ${fmt(e.d).slice(5)} 임플란트 점검`,body:`${tx}. ${CL.name}에 전화로 예약해 주세요${CL.phone?' ('+CL.phone+')':''}.`});
+    if(+day>now)out.push({t:+day,title:'오늘은 임플란트 점검일이에요',body:`${tx}. ${e.c}`});
+  }
+  out.sort((a,b)=>a.t-b.t);try{A.scheduleRecalls(JSON.stringify(out.slice(0,30)))}catch(e){}}
+render();
+}
+</script>
+</body>
+</html>
