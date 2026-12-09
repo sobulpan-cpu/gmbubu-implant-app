@@ -1,8 +1,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="32" android:translateY="30" android:scaleX="1.8" android:scaleY="1.8">
-        <path android:fillColor="#FFFFFF"
-            android:pathData="M7,2C4,2 3,5 3,7c0,3 1,5 2,7.5S6,22 8,22s2,-4 4,-4 2,4 4,4 2,-4.5 3,-7.5 2,-4.5 2,-7.5c0,-2 -1,-5 -4,-5 -2,0 -3,1 -5,1S9,2 7,2z" />
+    <!-- 임플란트 로고: 흰 치아 머리 + 연결부 + 나사(픽스처) -->
+    <group android:pivotX="54" android:pivotY="55" android:scaleX="0.82" android:scaleY="0.82">
+        <path android:fillColor="#A9BCFF" android:pathData="M45,56h18l-4,29q-1,4 -5,4t-5,-4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M42,58h24a2,2 0,0 1,0 4h-24a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M43.5,64.5h21a2,2 0,0 1,0 4h-21a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M45,71h18a2,2 0,0 1,0 4h-18a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M47,77.5h14a2,2 0,0 1,0 4h-14a2,2 0,0 1,0 -4z" />
+        <path android:fillColor="#D4DDFF" android:pathData="M49.5,50h9a1.5,1.5 0,0 1,1.5 1.5v3a1.5,1.5 0,0 1,-1.5 1.5h-9a1.5,1.5 0,0 1,-1.5 -1.5v-3a1.5,1.5 0,0 1,1.5 -1.5z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M31,35c0,-10 7,-15 14,-14c4,0.5 6,2.5 9,2.5s5,-2 9,-2.5c7,-1 14,4 14,14c0,6 -3,11 -6,14H37c-3,-3 -6,-8 -6,-14z" />
+        <path android:strokeColor="#C9D5FF" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M41,31q4,-3 8,0M59,31q4,-3 8,0" />
     </group>
 </vector>

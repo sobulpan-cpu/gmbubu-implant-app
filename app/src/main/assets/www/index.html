@@ -16,13 +16,13 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0b1220);--card:light-dark(#fff,#141d2e);--ink:light-dark(#0f1b2d,#e8edf6);--mute:light-dark(#5b6678,#97a3b6);--line:light-dark(#e2e7ef,#243049);--blue:light-dark(#2747d9,#7d95ff);--blue2:light-dark(#e7ecff,#1c2850);--alert:light-dark(#d9432a,#ff7a5e);--alert2:light-dark(#fff0ec,#3a1d18);--tooth:light-dark(#f4f6fa,#1b2539)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;padding-bottom:84px;box-shadow:0 0 0 1px var(--line)}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;padding-bottom:96px;box-shadow:0 0 0 1px var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.mute{color:var(--mute)}.small{font-size:13px}
+.mute{color:var(--mute)}.small{font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -30,17 +30,20 @@ button{cursor:pointer}
 <div class="app">
 
 <style>
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 6px}
-header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
-.who{font-size:13px;color:var(--mute);margin-top:2px}
-.add{width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:26px;line-height:1}
-.sample{margin:4px 18px 0;font-size:13px;color:var(--mute)}
+header{display:flex;align-items:center;gap:12px;padding:18px 18px 6px}
+.logo{flex:none;width:52px;height:52px;border-radius:14px;display:block}
+header .ttl{flex:1}
+header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+.who{font-size:15px;color:var(--mute);margin-top:2px}
+.add{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:30px;line-height:1}
+.sample{margin:4px 18px 0;font-size:15px;color:var(--mute)}
 </style>
 <header>
-  <div><h1 id="title">내 임플란트</h1><div class="who" id="who"></div></div>
+  <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="26" fill="#2747d9"/><circle cx="54" cy="54" r="40" fill="#3657e8"/><path d="M45 56h18l-4 29q-1 4-5 4t-5-4z" fill="#a9bcff"/><g fill="#fff"><rect x="40" y="58" width="28" height="4" rx="2"/><rect x="41.5" y="64.5" width="25" height="4" rx="2"/><rect x="43" y="71" width="22" height="4" rx="2"/><rect x="45" y="77.5" width="18" height="4" rx="2"/></g><rect x="48" y="50" width="12" height="6" rx="1.5" fill="#d4ddff"/><path d="M31 35c0-10 7-15 14-14 4 .5 6 2.5 9 2.5s5-2 9-2.5c7-1 14 4 14 14 0 6-3 11-6 14H37c-3-3-6-8-6-14z" fill="#fff"/><path d="M41 31q4-3 8 0M59 31q4-3 8 0" stroke="#c9d5ff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+  <div class="ttl"><h1 id="title">내 임플란트</h1><div class="who" id="who"></div></div>
   <button class="add" id="addBtn" aria-label="임플란트 추가">+</button>
 </header>
-<p class="sample" id="sampleNote">처음 보이는 세 개는 예시입니다. <button id="clearSample" style="border:0;background:none;color:var(--blue);text-decoration:underline;padding:0;min-height:0;font-size:13px">예시 지우기</button></p>
+<p class="sample" id="sampleNote">처음 보이는 세 개는 예시입니다. <button id="clearSample" style="border:0;background:none;color:var(--blue);text-decoration:underline;padding:0;min-height:0;font-size:15px">예시 지우기</button></p>
 
 <style>
 .view{display:none;padding:10px 18px 24px}.view.on{display:block}
@@ -49,18 +52,18 @@ header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 .arch .t{fill:var(--card);stroke:var(--line);stroke-width:1.5}
 .arch .t.imp{fill:var(--blue);stroke:var(--blue)}
 .arch .t.sel{stroke:var(--alert);stroke-width:3}
-.arch text{font-size:9px;fill:var(--mute);text-anchor:middle}
+.arch text{font-size:12px;fill:var(--mute);text-anchor:middle}
 .arch .imp+text{fill:#fff;font-weight:700}
 .arch g.k{cursor:pointer}
-.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 6px}
+.legend{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);padding:0 6px}
 .next{display:flex;gap:12px;align-items:center;margin:14px 0;background:var(--alert2);border-radius:16px;padding:14px 16px}
-.next b{font-size:28px;line-height:1;color:var(--alert);white-space:nowrap}
+.next b{font-size:34px;line-height:1;color:var(--alert);white-space:nowrap}
 .next.ok{background:var(--blue2)}.next.ok b{color:var(--blue)}
 .list{display:grid;gap:10px}
 .item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px}
 .item.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.num{flex:none;width:44px;height:44px;border-radius:12px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:700}
-.item .b{font-weight:600}
+.num{flex:none;width:52px;height:52px;border-radius:12px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:20px}
+.item .b{font-weight:600;font-size:19px}
 </style>
 <section class="view on" id="v-home">
   <div class="arch"><svg id="archSvg" viewBox="0 0 400 230" role="img" aria-label="치아 배열 그림"></svg>
@@ -72,32 +75,32 @@ header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 
 <style>
 .dl{margin-top:14px}
-.dl h2{font-size:20px;margin:0 0 2px;line-height:1.2}
+.dl h2{font-size:24px;margin:0 0 2px;line-height:1.2}
 .grp{margin-top:14px}
-.grp h3{font-size:13px;font-weight:600;color:var(--blue);margin:0 0 6px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.grp h3{font-size:16px;font-weight:600;color:var(--blue);margin:0 0 6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}
 .row span:first-child{color:var(--mute);flex:none}
 .row span:last-child{text-align:right;font-weight:500}
 .warr{margin-top:12px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .warr i{display:block;height:100%;background:var(--blue)}
 .acts{display:flex;gap:8px;margin-top:14px}
-.btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn{flex:1;min-height:52px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn.del{color:var(--alert)}
 </style>
 
 <style>
 .risk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
-.chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:17px}
+.chk input{width:24px;height:24px;accent-color:var(--blue)}
 .lvl{font-weight:700}
 .tl{list-style:none;margin:0;padding:0;position:relative}
-.tl li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tl .d{font-weight:700;white-space:nowrap;font-size:15px}
+.tl li{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl .d{font-weight:700;white-space:nowrap;font-size:17px}
 .tl .past .d,.tl .past .w{color:var(--mute);font-weight:400}
 .tl .due .d{color:var(--alert)}
-.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--blue2);color:var(--blue);margin-right:4px;white-space:nowrap}
-.h2{font-size:18px;margin:18px 0 6px}
+.tag{display:inline-block;font-size:15px;padding:1px 8px;border-radius:10px;background:var(--blue2);color:var(--blue);margin-right:4px;white-space:nowrap}
+.h2{font-size:22px;margin:18px 0 6px}
 </style>
 <section class="view" id="v-recall">
   <h2 class="h2" style="margin-top:4px">나의 위험 요인</h2>
@@ -113,8 +116,8 @@ header h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 .share{margin-top:4px}
 .qr{display:grid;place-items:center;background:#fff;border-radius:16px;padding:16px;margin:12px 0}
 .qr img,.qr canvas{width:200px;height:200px;image-rendering:pixelated}
-pre.sum{white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans KR",sans-serif;background:var(--tooth);border-radius:12px;padding:12px;margin:0}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+pre.sum{white-space:pre-wrap;font:16px/1.6 "IBM Plex Sans KR",sans-serif;background:var(--tooth);border-radius:12px;padding:12px;margin:0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
 <section class="view" id="v-share">
@@ -130,9 +133,9 @@ pre.sum{white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans KR",sans-serif;backgro
 
 <style>
 .clin{background:var(--blue);color:#fff;border-radius:20px;padding:22px 20px;margin-top:4px}
-.clin h2{margin:0;font-size:24px;line-height:1.15}
-.clin p{margin:6px 0 0;opacity:.85;font-size:15px}
-.big{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;font-size:17px;text-align:left;text-decoration:none;color:var(--ink)}
+.clin h2{margin:0;font-size:28px;line-height:1.15}
+.clin p{margin:6px 0 0;opacity:.9;font-size:17px}
+.big{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;font-size:19px;text-align:left;text-decoration:none;color:var(--ink)}
 .big span.small{font-weight:400}
 </style>
 <section class="view" id="v-clinic">
@@ -148,11 +151,11 @@ pre.sum{white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans KR",sans-serif;backgro
 dialog{border:0;border-radius:20px;padding:0;width:min(420px,94vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
 form.f{padding:18px;display:grid;gap:10px;max-height:86vh;overflow:auto}
-form.f h2{margin:0;font-size:20px}
-.f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-.f input,.f select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--card)}
+form.f h2{margin:0;font-size:24px}
+.f label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.f input,.f select{min-height:52px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:18px;background:var(--card)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.f .sec{font-size:13px;font-weight:600;color:var(--blue);margin-top:6px}
+.f .sec{font-size:16px;font-weight:600;color:var(--blue);margin-top:6px}
 </style>
 <dialog id="dlg"><form class="f" id="form">
   <h2 id="fTitle">임플란트 추가</h2>
@@ -187,8 +190,8 @@ form.f h2{margin:0;font-size:20px}
 
 <style>
 nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs button{min-height:56px;border:0;background:none;color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:2px;border-radius:12px}
-nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+nav.tabs button{min-height:64px;border:0;background:none;color:var(--mute);font-size:15px;display:grid;justify-items:center;gap:2px;border-radius:12px}
+nav.tabs button svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2}
 nav.tabs button.on{color:var(--blue);font-weight:600}
 </style>
 <nav class="tabs">
