@@ -13,6 +13,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -112,6 +117,25 @@ public class MainActivity extends Activity {
                 send.setType("text/plain");
                 send.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(send, "임플란트 기록 보내기"));
+            });
+        }
+
+        /** 치과 QR 읽기: 구글 Play 서비스의 QR 스캐너를 띄우고, 읽은 글자를 화면의 window.onQr 로 넘깁니다. */
+        @JavascriptInterface
+        public void scanQr() {
+            runOnUiThread(() -> {
+                GmsBarcodeScannerOptions opts = new GmsBarcodeScannerOptions.Builder()
+                        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                        .build();
+                GmsBarcodeScanner scanner = GmsBarcodeScanning.getClient(MainActivity.this, opts);
+                scanner.startScan()
+                        .addOnSuccessListener(b -> {
+                            String raw = b.getRawValue();
+                            if (raw == null) raw = "";
+                            web.evaluateJavascript("window.onQr&&window.onQr(" + JSONObject.quote(raw) + ")", null);
+                        })
+                        .addOnFailureListener(e -> web.evaluateJavascript(
+                                "window.onQrError&&window.onQrError('QR을 읽지 못했어요. 다시 해 주세요.')", null));
             });
         }
 

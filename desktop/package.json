@@ -1,0 +1,37 @@
+{
+  "name": "gmbubu-implant-desk",
+  "version": "0.1.0",
+  "description": "광명부부치과 임플란트 관리 (병원용)",
+  "main": "main.js",
+  "author": "광명부부치과",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "kr.gmbubu.implant.desk",
+    "productName": "GmbubuImplantDesk",
+    "artifactName": "gmbubu-implant-desk-setup.${ext}",
+    "files": ["main.js", "preload.js", "index.html", "icon.png", "package.json"],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "임플란트 관리",
+      "runAfterFinish": true
+    }
+  }
+}

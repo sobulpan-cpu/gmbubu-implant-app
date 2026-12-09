@@ -1,0 +1,29 @@
+# 병원용 윈도우 프로그램(설치 파일)을 만들어 desktop 브랜치에 저장합니다.
+name: 윈도우 프로그램 만들기
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/build-desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 설치 파일 빌드
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis --publish never
+      - name: desktop 브랜치에 저장
+        shell: bash
+        run: |
+          mkdir -p /tmp/out && cp desktop/dist/gmbubu-implant-desk-setup.exe /tmp/out/
+          cd /tmp/out && git init -q -b desktop && git add . \
+            && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Desktop ${GITHUB_SHA::7}" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" desktop

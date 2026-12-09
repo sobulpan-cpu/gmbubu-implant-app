@@ -70,6 +70,7 @@ header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
   <div class="legend"><span>오른쪽</span><span>위 · 아래 (치아 번호)</span><span>왼쪽</span></div></div>
   <div id="nextBox"></div>
   <div class="list" id="list"></div>
+  <button class="btn pri" id="scanBtn" hidden style="width:100%;margin-top:12px;min-height:60px;font-size:19px">치과 QR로 기록 받기</button>
   <div id="detail"></div>
 </section>
 
@@ -170,7 +171,10 @@ form.f h2{margin:0;font-size:24px}
     <label>직경 (mm)<input name="dia" inputmode="decimal"></label>
     <label>길이 (mm)<input name="len" inputmode="decimal"></label>
   </div>
-  <label>LOT 번호<input name="lot"></label>
+  <div class="two">
+    <label>LOT 번호<input name="lot"></label>
+    <label>보철 묶음<input name="grp" placeholder="단독 또는 A"></label>
+  </div>
   <div class="sec">어버트먼트 · 보철</div>
   <div class="two">
     <label>어버트먼트<input name="abut"></label>
@@ -185,6 +189,12 @@ form.f h2{margin:0;font-size:24px}
   </div>
   <label>보증 기간 (년)<input name="warr" inputmode="numeric" placeholder="치과에 확인"></label>
   <div class="acts"><button type="button" class="btn" id="cancel">취소</button><button class="btn pri">저장</button></div>
+</form></dialog>
+<dialog id="rcv"><form class="f" id="rcvForm">
+  <h2>치과 기록을 받았어요</h2>
+  <p id="rcvSum" style="margin:0"></p>
+  <p class="small mute" style="margin:0">같은 치아 번호가 이미 있으면 치과 기록으로 바뀝니다.</p>
+  <div class="acts"><button type="button" class="btn" id="rcvNo">취소</button><button class="btn pri">저장</button></div>
 </form></dialog>
 <datalist id="brands"><option>오스템</option><option>덴티움</option><option>메가젠</option><option>네오바이오텍</option><option>스트라우만</option><option>노벨바이오케어</option><option>덴츠플라이 시로나</option></datalist>
 
@@ -275,7 +285,7 @@ function detail(){
     w=`<div class="grp"><h3>보증</h3>${r('만료일',fmt(end))}${r('남은 기간',left>0?`${Math.floor(left/365)}년 ${Math.floor(left%365/30)}개월`:'만료됨')}<div class="warr"><i style="width:${pct}%"></i></div></div>`}
   $('#detail').innerHTML=`<div class="dl card"><h2>${esc(i.tooth)}번 임플란트</h2><div class="small mute">${esc(i.clinic||'')}</div>
   <div class="grp"><h3>픽스처</h3>${r('제조사',i.brand)}${r('모델',i.model)}${r('크기',i.dia?`Ø${i.dia} × ${i.len}mm`:'')}${r('LOT',i.lot)}</div>
-  <div class="grp"><h3>어버트먼트 · 보철</h3>${r('어버트먼트',i.abut)}${r('유지 방식',i.ret)}${r('보철 재료',i.crown)}${r('스크류 토크',i.torque?i.torque+' Ncm':'')}</div>
+  <div class="grp"><h3>어버트먼트 · 보철</h3>${r('어버트먼트',i.abut)}${r('유지 방식',i.ret)}${r('보철 재료',i.crown)}${r('스크류 토크',i.torque?i.torque+' Ncm':'')}${r('보철 묶음',i.grp)}</div>
   <div class="grp"><h3>날짜</h3>${r('식립일',s?fmt(s):'')}${r('보철 장착일',i.pros?fmt(pd(i.pros)):'')}</div>${w}
   <div class="acts"><button class="btn" data-a="edit">수정</button><button class="btn del" data-a="del">삭제</button></div></div>`;
 }
@@ -343,6 +353,22 @@ $('#cCare').addEventListener('click',e=>{e.preventDefault();home('#implant-care'
 $('#cVisit').addEventListener('click',e=>{e.preventDefault();home('#visit')});
 $('#cCall').addEventListener('click',e=>{e.preventDefault();if(A)A.call()});
 if(A){$('#sendBtn').hidden=false;$('#sendBtn').addEventListener('click',()=>A.share(summary()))}
+/* 치과 QR 받기 */
+if(A&&A.scanQr){$('#scanBtn').hidden=false;$('#scanBtn').addEventListener('click',()=>A.scanQr())}
+let rcv=null;
+window.onQr=text=>{
+  let d;try{d=JSON.parse(text)}catch(e){toast('치과 기록 QR이 아니에요');return}
+  if(!d||d.app!=='gmbubu-implant'||!Array.isArray(d.it)){toast('치과 기록 QR이 아니에요');return}
+  rcv=d;$('#rcvSum').textContent=`${d.cl||'치과'} · 임플란트 ${d.it.length}개 (${d.it.map(i=>i.t+'번').join(', ')})`;$('#rcv').showModal();
+};
+window.onQrError=m=>toast(m||'QR을 읽지 못했어요');
+$('#rcvNo').addEventListener('click',()=>{rcv=null;$('#rcv').close()});
+$('#rcvForm').addEventListener('submit',e=>{e.preventDefault();if(!rcv)return;
+  const S=['a','b','c'];st.items=st.items.filter(i=>!S.includes(i.id));
+  for(const x of rcv.it){const o={tooth:+x.t,clinic:rcv.cl||CL.name,brand:x.b||'',model:x.m||'',dia:x.d||'',len:x.l||'',lot:x.lot||'',abut:x.a||'',ret:x.r||'스크류 유지',crown:x.c||'',torque:x.q||'',surg:x.s||'',pros:x.p||'',warr:x.w||'',grp:x.g||''};
+    const ex=st.items.find(i=>+i.tooth===o.tooth);if(ex)Object.assign(ex,o);else st.items.push({id:Date.now().toString(36)+o.tooth,...o})}
+  if(rcv.rk)for(const k of ['smoke','diab','perio','hard'])st.risk[k]=!!rcv.rk[k];
+  sel=st.items[0]?.id||null;rcv=null;$('#rcv').close();save();go('home');render();toast('치과 기록을 저장했어요')});
 $('#clearSample').addEventListener('click',()=>{st.items=st.items.filter(i=>!['a','b','c'].includes(i.id));sel=st.items[0]?.id||null;save();render();toast('예시를 지웠어요')});
 // 점검 7일 전 오전 10시, 당일 오전 9시에 알림
 function pushAlarms(){if(!A||!A.scheduleRecalls)return;const now=Date.now(),out=[];

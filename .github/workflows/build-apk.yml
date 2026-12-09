@@ -3,6 +3,7 @@ name: APK 만들기
 on:
   push:
     branches: [main]
+    paths-ignore: ['desktop/**', '.github/workflows/build-desktop.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -10,8 +10,8 @@ android {
         applicationId 'kr.gmbubu.implant'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '0.2.0'
+        versionCode 3
+        versionName '0.3.0'
     }
 
     // 늘 같은 서명 키를 써야 새 버전을 지우지 않고 덮어 설치할 수 있습니다.
@@ -39,6 +39,7 @@ android {
     }
 }
 
-// 외부 라이브러리 없이 안드로이드 기본 기능만 씁니다.
+// QR 읽기: 구글 Play 서비스 코드 스캐너 (카메라 권한 없이 동작)
 dependencies {
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
 }
