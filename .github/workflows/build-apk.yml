@@ -16,15 +16,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: APK 빌드
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: APK와 AAB 빌드
+        run: chmod +x gradlew && ./gradlew assembleDebug bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: gwangmyeong-bubu-implant-apk
           path: app/build/outputs/apk/debug/app-debug.apk
       - name: APK를 apk 브랜치에 저장
         run: |
-          mkdir -p /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/gmbubu-implant.apk
+          mkdir -p /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/gmbubu-implant.apk && cp app/build/outputs/bundle/release/app-release.aab /tmp/out/gmbubu-implant-unsigned.aab
           cd /tmp/out && git init -q -b apk && git add . \
             && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "APK ${GITHUB_SHA::7}" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk

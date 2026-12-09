@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.view.MenuItem;
+import android.view.WindowInsets;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -50,6 +53,19 @@ public class HomepageActivity extends Activity {
                 return true;
             }
         });
+
+        if (Build.VERSION.SDK_INT >= 30) {
+            web.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets b = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.ime());
+                v.setPadding(b.left, 0, b.right, b.bottom);
+                return insets;
+            });
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    () -> { if (web.canGoBack()) web.goBack(); else finish(); });
+        }
 
         String url = getIntent().getStringExtra(EXTRA_URL);
         web.loadUrl(url == null ? Clinic.HOMEPAGE_URL : url);

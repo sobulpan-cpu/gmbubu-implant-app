@@ -146,6 +146,8 @@ pre.sum{white-space:pre-wrap;font:16px/1.6 "IBM Plex Sans KR",sans-serif;backgro
   <a class="big" id="cCare" href="#">임플란트 관리 안내<span aria-hidden="true">›</span></a>
   <a class="big" id="cVisit" href="#">오시는 길<span class="small mute">경북 청도군 청도읍 청화로 149</span></a>
   <p class="small mute">이 앱의 기록은 이 휴대폰 안에만 저장되며 치과 서버로 보내지지 않습니다.</p>
+  <p class="small mute">이 앱은 임플란트 기록 보관과 점검 일정 알림을 위한 것이며, 진단이나 치료를 대신하지 않습니다. 통증, 흔들림, 붓기가 있으면 일정과 관계없이 치과에 연락하세요.</p>
+  <p class="small"><a href="https://github.com/sobulpan-cpu/gmbubu-implant-app/blob/main/PRIVACY.md" id="privLink">개인정보처리방침</a></p>
 </section>
 
 <style>
@@ -219,10 +221,7 @@ nav.tabs button.on{color:var(--blue);font-weight:600}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='implant-notebook-v1';
-const SAMPLE={name:'김예시',risk:{smoke:false,diab:false,perio:true,hard:false},items:[
- {id:'a',tooth:36,clinic:'광명부부치과',brand:'오스템',model:'TS III SA',dia:'4.5',len:'10',lot:'TSA-2503-1182',abut:'트랜스퍼 어버트먼트',ret:'스크류 유지',crown:'지르코니아',torque:'30',surg:'2025-03-10',pros:'2025-07-02',warr:'10'},
- {id:'b',tooth:46,clinic:'광명부부치과',brand:'스트라우만',model:'BLT Roxolid SLActive',dia:'4.1',len:'10',lot:'XK8812',abut:'Variobase',ret:'스크류 유지',crown:'지르코니아',torque:'35',surg:'2026-06-15',pros:'2026-10-20',warr:'10'},
- {id:'c',tooth:14,clinic:'광명부부치과',brand:'덴티움',model:'SuperLine',dia:'4.0',len:'11.5',lot:'',abut:'일반 어버트먼트',ret:'시멘트 유지',crown:'PFM',torque:'',surg:'2022-11-02',pros:'2023-05-18',warr:'5'}]};
+const SAMPLE={name:'',risk:{smoke:false,diab:false,perio:false,hard:false},items:[]};
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!Array.isArray(st.items))st=JSON.parse(JSON.stringify(SAMPLE));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -273,7 +272,7 @@ function nextBox(){
   $('#nextBox').innerHTML=`<div class="next ${dd>30?'ok':''}"><b>${lab}</b><div><div style="font-weight:600">${n.it.tooth}번 · ${esc(n.w)}</div><div class="small mute">${fmt(n.d)} · ${esc(n.it.clinic||'담당 치과')}</div></div></div>`;
 }
 function list(){
-  $('#list').innerHTML=st.items.length?[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`<button class="item ${i.id===sel?'sel':''}" data-id="${esc(i.id)}"><span class="num">${esc(i.tooth)}</span><span><span class="b">${esc(i.brand)} ${esc(i.model)}</span><br><span class="small mute">Ø${esc(i.dia||'-')} × ${esc(i.len||'-')}mm · ${esc(i.ret)}</span></span></button>`).join(''):'<p class="mute">아직 등록된 임플란트가 없어요. 오른쪽 위 + 를 눌러 추가하세요.</p>';
+  $('#list').innerHTML=st.items.length?[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`<button class="item ${i.id===sel?'sel':''}" data-id="${esc(i.id)}"><span class="num">${esc(i.tooth)}</span><span><span class="b">${esc(i.brand)} ${esc(i.model)}</span><br><span class="small mute">Ø${esc(i.dia||'-')} × ${esc(i.len||'-')}mm · ${esc(i.ret)}</span></span></button>`).join(''):'<div class="card" style="text-align:center;padding:22px 16px"><div style="font-size:20px;font-weight:700;margin-bottom:6px">아직 등록된 임플란트가 없어요</div><div class="mute">치과에서 보여주는 QR을 아래 버튼으로 찍으면 기록이 채워져요. 직접 입력하려면 오른쪽 위 + 를 누르세요.</div></div>';
 }
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){sel=b.dataset.id;render();$('#detail').scrollIntoView({behavior:'smooth',block:'start'})}});
 
@@ -352,6 +351,7 @@ $('#cHome').addEventListener('click',e=>{e.preventDefault();home()});
 $('#cCare').addEventListener('click',e=>{e.preventDefault();home('#implant-care')});
 $('#cVisit').addEventListener('click',e=>{e.preventDefault();home('#visit')});
 $('#cCall').addEventListener('click',e=>{e.preventDefault();if(A)A.call()});
+$('#privLink').addEventListener('click',e=>{if(A&&A.openUrl){e.preventDefault();A.openUrl(e.currentTarget.href)}});
 if(A){$('#sendBtn').hidden=false;$('#sendBtn').addEventListener('click',()=>A.share(summary()))}
 /* 치과 QR 받기 */
 if(A&&A.scanQr){$('#scanBtn').hidden=false;$('#scanBtn').addEventListener('click',()=>A.scanQr())}
