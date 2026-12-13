@@ -10,8 +10,8 @@ android {
         applicationId 'kr.gmbubu.implant'
         minSdk 26
         targetSdk 36
-        versionCode 4
-        versionName '1.0.0'
+        versionCode 5
+        versionName '1.1.0'
     }
 
     // 늘 같은 서명 키를 써야 새 버전을 지우지 않고 덮어 설치할 수 있습니다.

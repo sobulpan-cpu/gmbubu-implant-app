@@ -154,13 +154,13 @@ table.rt{width:100%;border-collapse:collapse;background:var(--card);border-radiu
 <div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrT">
   <div class="mbox">
     <h2 id="qrT">환자 앱으로 보내기</h2>
-    <p class="mute small" style="margin:0">환자분 앱에서 <b>치과 QR로 기록 받기</b>를 누르고 이 QR을 비추게 하세요.</p>
+    <p class="mute small" style="margin:0">환자분 휴대폰의 <b>기본 카메라</b>로 이 QR을 비추고, 뜨는 주소를 누르게 하세요. 앱 설치 없이 임플란트 수첩이 열리면서 기록이 저장됩니다.</p>
     <div class="qrs">
       <img id="qrImg" alt="임플란트 기록 QR">
       <div class="side2">
         <div id="qrSum" class="small"></div>
-        <div class="small mute">앱이 없는 분은 먼저 이 QR로 설치하세요.</div>
-        <img id="qrApp" alt="앱 설치 QR">
+        <div class="small mute">아이폰·안드로이드 모두 됩니다. 기록은 환자분 휴대폰에만 저장되고 인터넷 서버로 보내지지 않습니다.</div>
+        <div class="small mute">다음 점검일을 달력에 넣으시도록 「점검 일정 → 달력에 점검일 모두 넣기」를 안내해 주세요.</div>
       </div>
     </div>
     <p class="small" id="qrWarn" style="color:var(--alert)"></p>
@@ -174,9 +174,9 @@ table.rt{width:100%;border-collapse:collapse;background:var(--card);border-radiu
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CLINIC='광명부부치과';
-const APP_URL='https://github.com/sobulpan-cpu/gmbubu-implant-app/raw/apk/gmbubu-implant.apk';
-const RISK=[['smoke','흡연'],['diab','당뇨'],['perio','치주염 병력'],['hard','청소하기 어려운 보철']];
-const RET=['스크류 유지','시멘트 유지','가철식'];
+const WEBAPP_URL='https://cheongdo-bubu-dental.netlify.app/app/';
+const RISK=[['smoke','흡연'],['diab','당뇨'],['perio','치주염 병력'],['hard','청소하기 어려운 보철'],['etc','기타']];
+const RET=['스크류 유지','시멘트 유지','가철식','기타'];
 
 // 브라우저에서 열었을 때(시험용) 쓰는 대체 저장소
 const desk=window.desk||{
@@ -244,7 +244,7 @@ function renderEditor(){
     <div class="acts"><button class="btn pri" id="sendQr">환자 앱으로 보내기 (QR)</button><button class="btn del" id="delP">환자 삭제</button></div></div>
     <div class="sec"><h3>환자 정보</h3><div class="grid">${fld('이름','name',p.name)}${fld('차트 번호','chart',p.chart)}${fld('생년월일','birth',p.birth,'date')}${fld('연락처','phone',p.phone,'tel','010-0000-0000')}${fld('담당의','doctor',p.doctor)}
     <label class="f">앱 입력일<input data-f="sent" type="date" value="${esc(p.sent||'')}"></label></div>
-    <div class="risk">${RISK.map(([k,l])=>`<label class="chk"><input type="checkbox" data-risk="${k}" ${p.risk?.[k]?'checked':''}>${l}</label>`).join('')}<span class="small mute" style="align-self:center">${high(p)?'<span class="hi">고위험</span> · 2년째부터 3개월마다':'저위험 · 2년째부터 6개월마다'}</span></div></div>
+    <div class="risk">${RISK.map(([k,l])=>`<label class="chk"><input type="checkbox" data-risk="${k}" ${p.risk?.[k]?'checked':''}>${l}</label>`).join('')}${p.risk?.etc?`<input data-f="riskNote" value="${esc(p.riskNote||'')}" placeholder="기타 위험 요인 (예: 골다공증 약 복용)" maxlength="60" style="flex:1 1 260px;width:auto">`:''}<span class="small mute" style="align-self:center">${high(p)?'<span class="hi">고위험</span> · 2년째부터 3개월마다':'저위험 · 2년째부터 6개월마다'}</span></div></div>
     <div class="sec"><h3>임플란트 ${(p.implants||[]).length}개</h3>${imps}<button class="btn" id="addImp">+ 임플란트 추가</button></div>`;
 }
 let delArm=null;
@@ -266,14 +266,20 @@ $('#editor').addEventListener('click',e=>{const p=db.patients.find(x=>x.id===sel
 /* QR: 환자 앱이 읽는 형식 */
 function payload(p){
   const items=(p.implants||[]).filter(i=>i.tooth).map(i=>({t:+i.tooth,b:i.brand||'',m:i.model||'',d:i.dia||'',l:i.len||'',lot:i.lot||'',a:i.abut||'',r:i.ret||'',c:i.crown||'',q:i.torque||'',s:i.surg||'',p:i.pros||'',w:i.warr||'',g:i.grp||''}));
-  return JSON.stringify({app:'gmbubu-implant',v:1,cl:CLINIC,rk:p.risk||{},it:items});
+  return JSON.stringify({app:'gmbubu-implant',v:1,cl:CLINIC,rk:p.risk||{},rn:(p.risk&&p.risk.etc&&p.riskNote)||'',it:items});
+}
+// 환자 휴대폰 기본 카메라로 찍으면 웹앱이 열리면서 기록이 저장되는 주소 (# 뒤 내용은 서버로 전송되지 않음)
+async function recordUrl(json){
+  const cs=new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const bytes=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';for(const b of bytes)bin+=String.fromCharCode(b);
+  return WEBAPP_URL+'#d='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 async function openQr(p){
-  const text=payload(p),bytes=new TextEncoder().encode(text).length,n=JSON.parse(text).it.length;
+  const json=payload(p),n=JSON.parse(json).it.length,text=await recordUrl(json),bytes=text.length;
   $('#qrWarn').textContent=n?'':'치아 번호가 들어간 임플란트가 없어요. 치아 번호를 먼저 넣어 주세요.';
-  if(bytes>2600)$('#qrWarn').textContent='임플란트가 많아 QR이 촘촘해요. 핸드폰을 화면에 가까이 대고 천천히 찍게 하세요.';
+  if(bytes>1800)$('#qrWarn').textContent='임플란트가 많아 QR이 촘촘해요. 핸드폰을 화면에 가까이 대고 천천히 찍게 하세요.';
   $('#qrSum').innerHTML=`<b style="font-size:20px">${esc(p.name||'')}</b><br>임플란트 ${n}개 · ${high(p)?'고위험':'저위험'}`;
-  try{$('#qrImg').src=await desk.qr(text);$('#qrApp').src=await desk.qr(APP_URL)}catch(e){$('#qrWarn').textContent='QR을 만들 수 없어요.'}
+  try{$('#qrImg').src=await desk.qr(text)}catch(e){$('#qrWarn').textContent='QR을 만들 수 없어요.'}
   $('#qrModal').classList.add('on');$('#qrClose').focus();
 }
 $('#qrClose').addEventListener('click',()=>$('#qrModal').classList.remove('on'));
