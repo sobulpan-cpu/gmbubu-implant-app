@@ -84,6 +84,7 @@ label.f input,label.f select{font-size:17px;color:var(--ink);font-weight:400}
 .req{color:var(--alert);margin-left:2px}
 .need input{background:#fff7f5;border-color:#f3c2b6}
 .grid4 label.f{align-content:start}
+input::placeholder{color:#b3bcc8;opacity:1}
 details.more{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 details.more summary{cursor:pointer;font-weight:700;color:var(--mute);font-size:15px;min-height:36px;display:flex;align-items:center}
 details.more[open] summary{margin-bottom:8px}
@@ -197,6 +198,12 @@ const BRANDS=['오스템','디오','IBS','탑플란트','메가젠','네오바�
 const ABUTS=['기성 어버트먼트','맞춤 어버트먼트','멀티유닛','기타'];
 const DIAS=['4.0','4.5','5.0'];
 // 자주 쓰는 제품 (병원에서 고치고 더할 수 있음). 드라이버·토크는 제조사 자료로 확인한 값만 넣습니다.
+const COPY_KEYS=['brand','model','dia','len','abut','ret','drv','crown','torque','warr'];
+const DEFAULT_IMP={brand:'오스템',model:'SS III',dia:'4.5',len:'10',abut:'기성 어버트먼트',ret:'스크류 유지',crown:'지르코니아'};
+// 새 임플란트: 이 환자의 앞 임플란트 → 마지막으로 입력한 값 → 기본값 순서로 미리 채움. 치아 번호만 새로 넣으면 됨.
+function newImp(p){const prev=(p&&p.implants&&p.implants.length)?p.implants[p.implants.length-1]:(db.lastImp||DEFAULT_IMP);
+  const it={id:uid(),pros:iso(today)};for(const k of COPY_KEYS)if(prev[k])it[k]=prev[k];if(!it.ret)it.ret='스크류 유지';return it}
+function focusTooth(){setTimeout(()=>{const a=[...document.querySelectorAll('input[data-k=tooth]')].pop();if(a)a.focus()},50)}
 const DEFAULT_PRESETS=[{name:'오스템 SS III',brand:'오스템',model:'SS III',dia:'4.5',len:'10'}];
 
 // 브라우저에서 열었을 때(시험용) 쓰는 대체 저장소
@@ -245,12 +252,12 @@ function renderList(){
 }
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('.pi');if(b){sel=b.dataset.id;renderList();renderEditor()}});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();renderList()});
-$('#newP').addEventListener('click',()=>{const p={id:uid(),name:'',chart:'',birth:'',phone:'',doctor:'',app:false,risk:{},implants:[{id:uid(),ret:'스크류 유지'}],created:iso(today)};db.patients.push(p);sel=p.id;q='';$('#q').value='';save();renderList();renderEditor();setTimeout(()=>$('#editor [data-f=name]')?.focus(),0)});
+$('#newP').addEventListener('click',()=>{const p={id:uid(),name:'',chart:'',birth:'',phone:'',doctor:'',app:false,risk:{},implants:[newImp(null)],created:iso(today)};db.patients.push(p);sel=p.id;q='';$('#q').value='';save();renderList();renderEditor();setTimeout(()=>$('#editor [data-f=name]')?.focus(),0)});
 
 /* 환자 편집 */
-const fld=(lab,k,v,type='text',ph='')=>`<label class="f">${lab}<input data-f="${k}" type="${type}" value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
-const ifl=(lab,i,k,v,type='text',ph='')=>`<label class="f">${lab}<input data-i="${i}" data-k="${k}" type="${type}" value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
-const rq=(lab,i,k,v,type='text',ph='')=>`<label class="f ${v?'':'need'}"><span>${lab}<span class="req">*</span></span><input data-i="${i}" data-k="${k}" type="${type}" value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
+const fld=(lab,k,v,type='text',ph='')=>`<label class="f">${lab}<input data-f="${k}" type="${type}" value="${esc(v)}" placeholder="${ph&&!ph.startsWith('예')?'예: '+esc(ph):esc(ph)}"></label>`;
+const ifl=(lab,i,k,v,type='text',ph='')=>`<label class="f">${lab}<input data-i="${i}" data-k="${k}" type="${type}" value="${esc(v)}" placeholder="${ph&&!ph.startsWith('예')?'예: '+esc(ph):esc(ph)}"></label>`;
+const rq=(lab,i,k,v,type='text',ph='')=>`<label class="f ${v?'':'need'}"><span>${lab}<span class="req">*</span></span><input data-i="${i}" data-k="${k}" type="${type}" value="${esc(v)}" placeholder="${ph&&!ph.startsWith('예')?'예: '+esc(ph):esc(ph)}"></label>`;
 function renderEditor(){
   const p=db.patients.find(x=>x.id===sel);
   if(!p){$('#editor').innerHTML=`<div class="empty"><h2>환자를 골라 주세요</h2><p class="mute">왼쪽 목록에서 환자를 누르거나, <b>+ 새 환자</b>로 종이 기록지를 옮겨 적으세요.</p></div>`;return}
@@ -259,15 +266,15 @@ function renderEditor(){
     <div class="pre"><span class="lab">자주 쓰는 제품</span>${(db.presets||[]).map((pr,k)=>`<button class="pchip" data-pre="${k}" data-i="${i}">${esc(pr.name)}</button>`).join('')||'<span class="small mute">아래 「이 칸을 제품 버튼으로 저장」으로 만들 수 있어요</span>'}</div>
     <div class="grid4">
     ${rq('치아 번호',i,'tooth',it.tooth,'number','36')}
-    <label class="f ${it.brand?'':'need'}"><span>제조사<span class="req">*</span></span><input data-i="${i}" data-k="brand" list="brandList" value="${esc(it.brand)}" placeholder="오스템"></label>
+    <label class="f ${it.brand?'':'need'}"><span>제조사<span class="req">*</span></span><input data-i="${i}" data-k="brand" list="brandList" value="${esc(it.brand)}" placeholder="예: 오스템"></label>
     ${rq('제품군 (시스템)',i,'model',it.model,'text','SS III')}
-    <label class="f ${it.dia?'':'need'}"><span>직경 (mm)<span class="req">*</span></span><input data-i="${i}" data-k="dia" value="${esc(it.dia)}" placeholder="4.5"><span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${DIAS.map(d=>`<button class="dchip ${it.dia===d?'on':''}" data-dia="${d}" data-i="${i}">${d}</button>`).join('')}</span></label>
+    <label class="f ${it.dia?'':'need'}"><span>직경 (mm)<span class="req">*</span></span><input data-i="${i}" data-k="dia" value="${esc(it.dia)}" placeholder="예: 4.5"><span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${DIAS.map(d=>`<button class="dchip ${it.dia===d?'on':''}" data-dia="${d}" data-i="${i}">${d}</button>`).join('')}</span></label>
     <label class="f"><span>보철 유지 방식<span class="req">*</span></span><select data-i="${i}" data-k="ret">${RET.map(r=>`<option ${it.ret===r?'selected':''}>${r}</option>`).join('')}</select></label>
     <label class="f">어버트먼트 종류<input data-i="${i}" data-k="abut" list="abutList" value="${esc(it.abut)}" placeholder="기성 / 맞춤 / 멀티유닛"></label>
     ${ifl('스크류 · 드라이버',i,'drv',it.drv,'text','예: Hex 1.2')}
     ${rq('보철 장착일',i,'pros',it.pros,'date')}
     </div>
-    <details class="more" ${(it.surg||it.lot||it.crown||it.torque||it.warr||it.grp)?'open':''}><summary>더보기 (식립일, 길이, LOT, 재료, 토크, 보증, 보철 묶음)</summary>
+    <details class="more" ${(it.surg||it.lot||it.torque||it.warr||it.grp)?'open':''}><summary>더보기 (식립일, 길이, LOT, 재료, 토크, 보증, 보철 묶음)</summary>
     <div class="grid4">${ifl('식립일',i,'surg',it.surg,'date')}${ifl('길이 (mm)',i,'len',it.len,'text','10')}${ifl('LOT',i,'lot',it.lot)}${ifl('보철 재료',i,'crown',it.crown,'text','지르코니아')}
     ${ifl('스크류 토크 (Ncm)',i,'torque',it.torque,'text','제조사 자료 확인')}${ifl('보증 기간 (년)',i,'warr',it.warr,'text','병원 정책')}${ifl('보철 묶음',i,'grp',it.grp,'text','단독 또는 A')}</div>
     </details>
@@ -285,13 +292,18 @@ function renderEditor(){
 let delArm=null;
 $('#editor').addEventListener('input',e=>{const p=db.patients.find(x=>x.id===sel);if(!p)return;const t=e.target;
   if(t.dataset.f){p[t.dataset.f]=t.value;if(t.dataset.f==='name'){$('.ph h2').textContent=t.value||'새 환자'}}
-  else if(t.dataset.k){p.implants[+t.dataset.i][t.dataset.k]=t.value}
+  else if(t.dataset.k){const it=p.implants[+t.dataset.i];it[t.dataset.k]=t.value;if(COPY_KEYS.includes(t.dataset.k)){db.lastImp={};for(const k of COPY_KEYS)if(it[k])db.lastImp[k]=it[k]}}
   else return; p.updated=iso(today);save();renderList()});
 $('#editor').addEventListener('change',e=>{const p=db.patients.find(x=>x.id===sel);if(!p)return;const t=e.target;
   if(t.dataset.risk){p.risk=p.risk||{};p.risk[t.dataset.risk]=t.checked;save();renderEditor();renderList()}
-  else if(['pros','tooth','brand','model','dia'].includes(t.dataset.k)){renderEditor()}});
+  else if(['pros','tooth','brand','model','dia'].includes(t.dataset.k)){safeRender()}});
+// 입력칸을 벗어나며 바로 버튼을 누를 때 화면을 다시 그리면 클릭이 사라지므로, 마우스를 뗀 뒤에 다시 그림
+let pdown=false,pending=false;
+document.addEventListener('mousedown',()=>{pdown=true},true);
+document.addEventListener('mouseup',()=>{setTimeout(()=>{pdown=false;if(pending){pending=false;renderEditor()}},0)},true);
+function safeRender(){if(pdown)pending=true;else renderEditor()}
 $('#editor').addEventListener('click',e=>{const p=db.patients.find(x=>x.id===sel);if(!p)return;const t=e.target.closest('button');if(!t)return;
-  if(t.id==='addImp'){p.implants.push({id:uid(),ret:'스크류 유지'});save();renderEditor();renderList()}
+  if(t.id==='addImp'){p.implants.push(newImp(p));save();renderEditor();renderList();focusTooth()}
   if(t.dataset.delimp!==undefined){const k='imp'+t.dataset.delimp;if(delArm!==k){delArm=k;t.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(delArm===k){delArm=null;t.textContent='삭제'}},3000);return}
     p.implants.splice(+t.dataset.delimp,1);delArm=null;save();renderEditor();renderList();toast('임플란트를 지웠어요')}
   if(t.id==='delP'){if(delArm!=='p'){delArm='p';t.textContent='한 번 더 누르면 환자 삭제';setTimeout(()=>{if(delArm==='p'){delArm=null;t.textContent='환자 삭제'}},3000);return}
@@ -299,6 +311,7 @@ $('#editor').addEventListener('click',e=>{const p=db.patients.find(x=>x.id===sel
   if(t.id==='sendQr')openQr(p);
   if(t.dataset.pre!==undefined){const pr=db.presets[+t.dataset.pre],it=p.implants[+t.dataset.i];
     for(const k of ['brand','model','dia','len','abut','drv','ret','torque'])if(pr[k])it[k]=pr[k];
+    db.lastImp={};for(const k of COPY_KEYS)if(it[k])db.lastImp[k]=it[k];
     save();renderEditor();renderList();toast(pr.name+' 넣었어요. 치아 번호와 장착일을 확인하세요')}
   if(t.dataset.dia!==undefined){e.preventDefault();p.implants[+t.dataset.i].dia=t.dataset.dia;save();renderEditor()}
   if(t.dataset.savepre!==undefined){const it=p.implants[+t.dataset.savepre];
