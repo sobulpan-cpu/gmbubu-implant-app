@@ -189,13 +189,14 @@ form.f h2{margin:0;font-size:24px}
   <div class="sec">어버트먼트 · 보철</div>
   <div class="two">
     <label>어버트먼트<input name="abut"></label>
-    <label>보철 유지 방식<select name="ret"><option>스크류 유지</option><option>시멘트 유지</option><option>가철식</option><option>기타</option></select></label>
+    <label>보철 유지 방식<select name="ret"><option>스크류 유지</option><option>시멘트 유지</option><option>SCRP</option><option>가철식</option><option>기타</option></select></label>
+    <label>스크류 · 드라이버<input name="drv" placeholder="예: Hex 1.2"></label>
     <label>보철 재료<input name="crown" placeholder="예: 지르코니아"></label>
     <label>스크류 토크 (Ncm)<input name="torque" inputmode="numeric"></label>
   </div>
   <div class="sec">날짜 · 보증</div>
   <div class="two">
-    <label>식립일<input type="date" name="surg" required></label>
+    <label>식립일<input type="date" name="surg"></label>
     <label>보철 장착일<input type="date" name="pros"></label>
   </div>
   <label>보증 기간 (년)<input name="warr" inputmode="numeric" placeholder="치과에 확인"></label>
@@ -298,7 +299,7 @@ function detail(){
     w=`<div class="grp"><h3>보증</h3>${r('만료일',fmt(end))}${r('남은 기간',left>0?`${Math.floor(left/365)}년 ${Math.floor(left%365/30)}개월`:'만료됨')}<div class="warr"><i style="width:${pct}%"></i></div></div>`}
   $('#detail').innerHTML=`<div class="dl card"><h2>${esc(i.tooth)}번 임플란트</h2><div class="small mute">${esc(i.clinic||'')}</div>
   <div class="grp"><h3>픽스처</h3>${r('제조사',i.brand)}${r('모델',i.model)}${r('크기',i.dia?`Ø${i.dia} × ${i.len}mm`:'')}${r('LOT',i.lot)}</div>
-  <div class="grp"><h3>어버트먼트 · 보철</h3>${r('어버트먼트',i.abut)}${r('유지 방식',i.ret)}${r('보철 재료',i.crown)}${r('스크류 토크',i.torque?i.torque+' Ncm':'')}${r('보철 묶음',i.grp)}</div>
+  <div class="grp"><h3>어버트먼트 · 보철</h3>${r('어버트먼트',i.abut)}${r('유지 방식',i.ret)}${r('스크류 · 드라이버',i.drv)}${r('보철 재료',i.crown)}${r('스크류 토크',i.torque?i.torque+' Ncm':'')}${r('보철 묶음',i.grp)}</div>
   <div class="grp"><h3>날짜</h3>${r('식립일',s?fmt(s):'')}${r('보철 장착일',i.pros?fmt(pd(i.pros)):'')}</div>${w}
   <div class="acts"><button class="btn" data-a="edit">수정</button><button class="btn del" data-a="del">삭제</button></div></div>`;
 }
@@ -323,7 +324,7 @@ $('#riskNote').addEventListener('input',e=>{st.riskNote=e.target.value;save()});
 
 /* 공유 */
 function summary(){
-  return `[임플란트 기록] ${st.name}\n`+[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`#${i.tooth} ${i.brand} ${i.model} Ø${i.dia||'-'}x${i.len||'-'}mm LOT ${i.lot||'-'}\n  어버트먼트 ${i.abut||'-'} / ${i.ret} / ${i.crown||'-'} / 토크 ${i.torque||'-'}Ncm\n  식립 ${i.surg||'-'} · 보철 ${i.pros||'-'} · ${i.clinic||'-'}`).join('\n');
+  return `[임플란트 기록] ${st.name}\n`+[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`#${i.tooth} ${i.brand} ${i.model} Ø${i.dia||'-'}x${i.len||'-'}mm LOT ${i.lot||'-'}\n  어버트먼트 ${i.abut||'-'} / ${i.ret}${i.drv?' / 드라이버 '+i.drv:''} / ${i.crown||'-'} / 토크 ${i.torque||'-'}Ncm\n  식립 ${i.surg||'-'} · 보철 ${i.pros||'-'} · ${i.clinic||'-'}`).join('\n');
 }
 function share(){
   const s=summary();$('#sum').textContent=s;
@@ -406,7 +407,7 @@ window.onQrError=m=>toast(m||'QR을 읽지 못했어요');
 $('#rcvNo').addEventListener('click',()=>{rcv=null;$('#rcv').close()});
 $('#rcvForm').addEventListener('submit',e=>{e.preventDefault();if(!rcv)return;
   const S=['a','b','c'];st.items=st.items.filter(i=>!S.includes(i.id));
-  for(const x of rcv.it){const o={tooth:+x.t,clinic:rcv.cl||CL.name,brand:x.b||'',model:x.m||'',dia:x.d||'',len:x.l||'',lot:x.lot||'',abut:x.a||'',ret:x.r||'스크류 유지',crown:x.c||'',torque:x.q||'',surg:x.s||'',pros:x.p||'',warr:x.w||'',grp:x.g||''};
+  for(const x of rcv.it){const o={tooth:+x.t,clinic:rcv.cl||CL.name,brand:x.b||'',model:x.m||'',dia:x.d||'',len:x.l||'',lot:x.lot||'',abut:x.a||'',ret:x.r||'스크류 유지',drv:x.v||'',crown:x.c||'',torque:x.q||'',surg:x.s||'',pros:x.p||'',warr:x.w||'',grp:x.g||''};
     const ex=st.items.find(i=>+i.tooth===o.tooth);if(ex)Object.assign(ex,o);else st.items.push({id:Date.now().toString(36)+o.tooth,...o})}
   if(rcv.rk)for(const k of ['smoke','diab','perio','hard','etc'])st.risk[k]=!!rcv.rk[k];
   st.riskNote=rcv.rn||'';
