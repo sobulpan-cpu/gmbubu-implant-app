@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "IBM Plex Sans
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;padding-bottom:96px;box-shadow:0 0 0 1px var(--line)}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;padding-bottom:108px;box-shadow:0 0 0 1px var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .mute{color:var(--mute)}.small{font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -35,7 +35,7 @@ button{cursor:pointer}
 <div class="app">
 
 <style>
-header{display:flex;align-items:center;gap:12px;padding:18px 18px 6px}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 18px 6px}
 .logo{flex:none;width:52px;height:52px;border-radius:14px;display:block}
 header .ttl{flex:1}
 header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
@@ -58,7 +58,10 @@ header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
 .arch .t.imp{fill:var(--blue);stroke:var(--blue)}
 .arch .t.sel{stroke:var(--alert);stroke-width:3}
 .arch text{font-size:12px;fill:var(--mute);text-anchor:middle}
-.arch .imp+text{fill:#fff;font-weight:700}
+.arch .imp+text{fill:#fff;font-weight:700;font-size:15px}
+.arch .jaw{font-size:13px;fill:var(--mute);font-weight:600}
+.arch .mid{stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 5}
+.side-note{text-align:center;font-size:14px;color:var(--mute);margin:2px 0 0}
 .arch g.k{cursor:pointer}
 .legend{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);padding:0 6px}
 .next{display:flex;gap:12px;align-items:center;margin:14px 0;background:var(--alert2);border-radius:16px;padding:14px 16px}
@@ -72,7 +75,7 @@ header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
 </style>
 <section class="view on" id="v-home">
   <div class="arch"><svg id="archSvg" viewBox="0 0 400 230" role="img" aria-label="치아 배열 그림"></svg>
-  <div class="legend"><span>오른쪽</span><span>위 · 아래 (치아 번호)</span><span>왼쪽</span></div></div>
+  <div class="legend"><span>← 환자분 오른쪽</span><span>환자분 왼쪽 →</span></div><p class="side-note">치과의사가 마주 보는 방향으로 그렸어요</p></div>
   <div id="nextBox"></div>
   <div class="list" id="list"></div>
   <button class="btn pri" id="scanBtn" hidden style="width:100%;margin-top:12px;min-height:60px;font-size:19px">치과 QR로 기록 받기</button>
@@ -107,13 +110,14 @@ header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
 .tl .due .d{color:var(--alert)}
 .tag{display:inline-block;font-size:15px;padding:1px 8px;border-radius:10px;background:var(--blue2);color:var(--blue);margin-right:4px;white-space:nowrap}
 .h2{font-size:22px;margin:18px 0 6px}
+.cal1{margin-top:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--blue);background:var(--blue2);color:var(--blue);font-weight:600;font-size:15px}
 </style>
 <section class="view" id="v-recall">
   <h2 class="h2" style="margin-top:4px">나의 위험 요인</h2>
   <p class="small mute" style="margin:0">하나라도 있으면 점검 주기가 짧아집니다.</p>
   <div class="risk" id="risk"></div>
   <input id="riskNote" hidden maxlength="60" placeholder="기타 위험 요인 (예: 골다공증 약 복용)" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;margin:-8px 0 16px;background:var(--card)">
-  <p>현재: <span class="lvl" id="lvl"></span></p>
+  <p style="margin-bottom:2px">현재: <span class="lvl" id="lvl"></span></p><p class="small mute" id="lvlWhy" style="margin:0 0 6px"></p>
   <h2 class="h2">다가오는 점검</h2>
   <div class="acts" style="margin:0 0 10px"><button class="btn pri" id="icsBtn">달력에 점검일 모두 넣기</button><a class="btn" id="gcalBtn" href="#" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none;color:inherit">다음 점검 구글 캘린더</a></div>
   <p class="small mute" style="margin:0 0 10px">휴대폰 달력에 점검 날짜를 넣으면 7일 전과 당일 아침에 달력이 알려 드려요.</p>
@@ -125,6 +129,17 @@ header h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
 .share{margin-top:4px}
 .qr{display:grid;place-items:center;background:#fff;border-radius:16px;padding:16px;margin:12px 0}
 .qr img,.qr canvas{width:200px;height:200px;image-rendering:pixelated}
+#cards{display:grid;gap:10px;margin:12px 0}
+.ic{border:2px solid var(--blue);border-radius:16px;padding:12px 14px;background:var(--card)}
+.ic .top{display:flex;align-items:center;gap:12px}
+.ic .tn{flex:none;min-width:64px;height:64px;padding:0 6px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:28px;line-height:1}
+.ic .tn small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.ic .sys{font-size:24px;font-weight:700;line-height:1.2}
+.ic .en{font-size:12px;color:var(--mute);letter-spacing:.2px}
+.ic .bd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ic .bd div{background:var(--blue2);border-radius:10px;padding:6px 10px}
+.ic .bd b{display:block;font-size:20px;line-height:1.25}
+.ic .ft{font-size:14px;color:var(--mute);margin-top:8px}
 pre.sum{white-space:pre-wrap;font:16px/1.6 "IBM Plex Sans KR",sans-serif;background:var(--tooth);border-radius:12px;padding:12px;margin:0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
@@ -134,9 +149,10 @@ pre.sum{white-space:pre-wrap;font:16px/1.6 "IBM Plex Sans KR",sans-serif;backgro
     <h2 class="h2" style="margin-top:4px">다른 치과에 보여주기</h2>
     <p class="small mute" style="margin:0">처음 가는 치과에서 이 화면이나 QR을 보여주면, X-ray로 브랜드를 추측할 필요가 없어요.</p>
     <div class="qr" id="qr"><span class="small" style="color:#5b6678">QR 준비 중…</span></div>
-    <pre class="sum" id="sum"></pre>
+    <div id="cards"></div>
+    <pre class="sum" id="sum" hidden></pre>
     <div class="acts"><button class="btn pri" id="sendBtn" hidden>카톡·문자로 보내기</button><button class="btn" id="copyBtn">요약 복사</button></div>
-    <p class="small mute">시제품에서는 QR에 요약 글을 바로 담습니다. 실제 앱에서는 기간이 정해진 공유 링크가 들어갑니다.</p>
+    <p class="small mute">QR에는 위 내용이 글로 그대로 담겨요. 진료받는 치과에만 보여 주세요.</p>
   </div>
 </section>
 
@@ -146,6 +162,11 @@ pre.sum{white-space:pre-wrap;font:16px/1.6 "IBM Plex Sans KR",sans-serif;backgro
 .clin p{margin:6px 0 0;opacity:.9;font-size:17px}
 .big{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;font-size:19px;text-align:left;text-decoration:none;color:var(--ink)}
 .big span.small{font-weight:400}
+.care{border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-top:10px;background:var(--card)}
+.care summary{min-height:56px;display:flex;align-items:center;font-weight:600;font-size:19px;cursor:pointer}
+.care ul{margin:0 0 12px;padding-left:20px}
+.care li{margin:4px 0}
+.clin .logo{width:44px;height:44px;margin-bottom:8px}
 </style>
 <section class="view" id="v-clinic">
   <div class="clin"><h2 id="cName">광명부부치과</h2><p>임플란트 점검은 다니시던 치과에서 받으세요.</p></div>
@@ -153,6 +174,23 @@ pre.sum{white-space:pre-wrap;font:16px/1.6 "IBM Plex Sans KR",sans-serif;backgro
   <a class="big" id="cCall" href="tel:0543710275">전화로 점검 예약<span class="small mute" id="cPhone"></span></a>
   <a class="big" id="cCare" href="../#implant-care">임플란트 관리 안내<span aria-hidden="true">›</span></a>
   <a class="big" id="cVisit" href="../#visit">오시는 길<span class="small mute">경북 청도군 청도읍 청화로 149</span></a>
+  <a class="big" href="https://map.naver.com/p/search/%EA%B4%91%EB%AA%85%EB%B6%80%EB%B6%80%EC%B9%98%EA%B3%BC%EC%9D%98%EC%9B%90" target="_blank" rel="noopener">지도에서 보기<span aria-hidden="true">›</span></a>
+  <div class="card" style="margin-top:10px"><div style="font-weight:700;font-size:19px;margin-bottom:6px">진료 시간</div>
+    <div class="row"><span>평일</span><span>오전 10시 ~ 오후 6시</span></div>
+    <div class="row"><span>점심시간</span><span>오후 12시 30분 ~ 2시</span></div>
+    <div class="row"><span>토 · 일요일</span><span>휴진</span></div>
+    <div class="row"><span>주차</span><span>건물 뒤편 주차장</span></div>
+    <div class="row" style="border:0"><span>휠체어</span><span>경사로 있음</span></div></div>
+  <h2 class="h2">임플란트 관리 안내</h2>
+  <details class="care"><summary>수술 직후 주의사항</summary><ul>
+    <li>거즈는 안내받은 시간 동안 꼭 물고 계세요.</li><li>수술 당일은 뜨겁거나 맵고 딱딱한 음식, 술, 담배를 피하세요.</li><li>침을 세게 뱉거나 빨대를 쓰지 마세요.</li><li>처음 2~3일은 볼 바깥에 찬찜질을 하면 붓기가 덜해요.</li><li>처방받은 약은 시간에 맞춰 드세요.</li></ul></details>
+  <details class="care"><summary>매일 관리 (칫솔·치간칫솔·워터픽)</summary><ul>
+    <li>임플란트와 잇몸이 만나는 곳을 부드러운 칫솔로 닦으세요.</li><li>치간칫솔은 치과에서 골라 드린 크기로, 힘주지 말고 앞뒤로 넣었다 빼세요.</li><li>워터픽(구강세정기)은 치실·치간칫솔을 돕는 용도로 쓰세요.</li><li>정기 점검 때 전문가 세정을 받으세요.</li></ul></details>
+  <details class="care"><summary>이럴 땐 바로 연락하세요</summary><ul>
+    <li>임플란트나 보철이 흔들리거나 빠졌을 때</li><li>잇몸이 붓고 피나 고름이 날 때</li><li>씹을 때 아프거나 불편이 계속될 때</li><li>보철이 깨졌을 때</li></ul>
+    <p class="small mute" style="margin:6px 0 0">스크류를 직접 조이거나 보철을 빼려고 하지 마세요. 숨쉬기 어렵거나 갑자기 크게 붓는 등 응급 증상은 119나 응급실로 연락하세요.</p></details>
+  <a class="big" href="https://www.youtube.com/@DentistYohan" target="_blank" rel="noopener">관리 영상 보기 (유튜브)<span aria-hidden="true">›</span></a>
+  <a class="big" href="https://blog.naver.com/bubu_dental_clinic" target="_blank" rel="noopener">치과 블로그<span aria-hidden="true">›</span></a>
   <p class="small mute">기록은 이 휴대폰의 인터넷 앱(크롬·사파리) 안에만 저장되며 치과 서버로 보내지지 않습니다. 인터넷 사용 기록을 지우면 기록도 지워질 수 있지만, 치과에서 언제든 QR로 다시 받으실 수 있어요.</p>
   <p class="small mute">자주 쓰시려면 브라우저 메뉴에서 <b>「홈 화면에 추가」</b>를 눌러 앱처럼 두고 쓰세요.</p>
   <p class="small mute">이 앱은 임플란트 기록 보관과 점검 일정 알림을 위한 것이며, 진단이나 치료를 대신하지 않습니다. 통증, 흔들림, 붓기가 있으면 일정과 관계없이 치과에 연락하세요.</p>
@@ -213,10 +251,10 @@ form.f h2{margin:0;font-size:24px}
   <p class="small mute" style="margin:0">같은 치아 번호가 이미 있으면 치과 기록으로 바뀝니다.</p>
   <div class="acts"><button type="button" class="btn" id="rcvNo">취소</button><button class="btn pri">저장</button></div>
 </form></dialog>
-<datalist id="brands"><option>오스템</option><option>덴티움</option><option>메가젠</option><option>네오바이오텍</option><option>스트라우만</option><option>노벨바이오케어</option><option>덴츠플라이 시로나</option></datalist>
+<datalist id="brands"><option>오스템</option><option>디오</option><option>IBS</option><option>탑플란트</option><option>메가젠</option><option>네오바이오텍</option><option>덴티움</option><option>스트라우만</option><option>노벨바이오케어</option></datalist>
 
 <style>
-nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(14px + env(safe-area-inset-bottom))}
 nav.tabs button{min-height:64px;border:0;background:none;color:var(--mute);font-size:15px;display:grid;justify-items:center;gap:2px;border-radius:12px}
 nav.tabs button svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2}
 nav.tabs button.on{color:var(--blue);font-weight:600}
@@ -272,8 +310,9 @@ function arch(){
   const draw=(arr,cy,dir)=>arr.forEach((n,i)=>{
     const t=(i-7.5)/7.5,x=200+t*178,y=cy+dir*(1-t*t)*-62,w=Math.abs(t)>.6?24:Math.abs(t)>.3?21:19;
     const it=imp.get(n),cls='t'+(it?' imp':'')+(it&&it.id===sel?' sel':'');
-    h+=`<g class="k" data-t="${n}" ${it?`data-id="${esc(it.id)}" tabindex="0" role="button" aria-label="${n}번 임플란트"`:''}><rect class="${cls}" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="8"/><text x="${x}" y="${y+3}">${n}</text></g>`;
+    h+=`<g class="k" data-t="${n}" ${it?`data-id="${esc(it.id)}" tabindex="0" role="button" aria-label="${n}번 임플란트"`:''}>${it?`<rect class="${cls}" x="${x-(w+8)/2}" y="${y-17}" width="${w+8}" height="34" rx="10"/>`:`<rect class="${cls}" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="8"/>`}<text x="${x}" y="${y+3}">${n}</text></g>`;
   });
+  h+='<line class="mid" x1="40" y1="115" x2="360" y2="115"/><text class="jaw" x="200" y="104">위턱</text><text class="jaw" x="200" y="136">아래턱</text>';
   draw(UP,92,1);draw(LO,138,-1);
   $('#archSvg').innerHTML=h;
 }
@@ -295,7 +334,8 @@ function detail(){
   const i=st.items.find(x=>x.id===sel);if(!i){$('#detail').innerHTML='';return}
   const r=(k,v)=>`<div class="row"><span>${k}</span><span>${esc(v||'-')}</span></div>`;
   let w='';const s=pd(i.surg);
-  if(s&&+i.warr){const end=addM(s,12*+i.warr),tot=days(s,end),left=days(today,end),pct=Math.max(0,Math.min(100,100*left/tot));
+  const wb=s||pd(i.pros);
+  if(wb&&+i.warr){const end=addM(wb,12*+i.warr),tot=days(wb,end),left=days(today,end),pct=Math.max(0,Math.min(100,100*left/tot));
     w=`<div class="grp"><h3>보증</h3>${r('만료일',fmt(end))}${r('남은 기간',left>0?`${Math.floor(left/365)}년 ${Math.floor(left%365/30)}개월`:'만료됨')}<div class="warr"><i style="width:${pct}%"></i></div></div>`}
   $('#detail').innerHTML=`<div class="dl card"><h2>${esc(i.tooth)}번 임플란트</h2><div class="small mute">${esc(i.clinic||'')}</div>
   <div class="grp"><h3>픽스처</h3>${r('제조사',i.brand)}${r('모델',i.model)}${r('크기',i.dia?`Ø${i.dia} × ${i.len}mm`:'')}${r('LOT',i.lot)}</div>
@@ -316,8 +356,9 @@ function recall(){
   $('#riskNote').hidden=!st.risk.etc;if(document.activeElement!==$('#riskNote'))$('#riskNote').value=st.riskNote||'';
   $('#lvl').textContent=high()?'고위험 · 2년째부터 3개월마다':'저위험 · 2년째부터 6개월마다';
   $('#lvl').style.color=high()?'var(--alert)':'var(--blue)';
-  const ev=allEvents(),from=addD(today,-60),up=ev.filter(e=>e.d>=from).slice(0,10);
-  $('#tl').innerHTML=up.length?up.map(e=>{const dd=days(today,e.d);return `<li class="${dd<0?'past':dd<=30?'due':''}"><span class="d">${fmt(e.d).slice(2)}</span><span><span class="tag">${esc(e.it.tooth)}번</span><span class="w" style="font-weight:600">${esc(e.w)}</span><br><span class="small mute">${esc(e.c)}</span></span></li>`}).join(''):'<li><span></span><span class="mute">등록된 일정이 없어요.</span></li>';
+  $('#lvlWhy').textContent=high()?'흡연·당뇨·치주염 병력 등은 임플란트 주위 잇몸 염증(임플란트 주위염) 위험을 높여서 더 자주 봅니다.':'위험 요인이 없어서, 첫 1년이 지나면 6개월마다 점검합니다.';
+  const ev=allEvents(),from=addD(today,-60),up=ev.filter(e=>e.d>=from).slice(0,10);upList=up;
+  $('#tl').innerHTML=up.length?up.map(e=>{const dd=days(today,e.d);return `<li class="${dd<0?'past':dd<=30?'due':''}"><span class="d">${fmt(e.d).slice(2)}</span><span><span class="tag">${esc(e.it.tooth)}번</span><span class="w" style="font-weight:600">${esc(e.w)}</span><br><span class="small mute">${esc(e.c)}</span>${dd>=0?`<br><button class="cal1" data-ev="${up.indexOf(e)}">＋ 달력에 넣기</button>`:''}</span></li>`}).join(''):'<li><span></span><span class="mute">등록된 일정이 없어요.</span></li>';
 }
 $('#risk').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){st.risk[k]=e.target.checked;save();render();if(k==='etc'&&e.target.checked)$('#riskNote').focus()}});
 $('#riskNote').addEventListener('input',e=>{st.riskNote=e.target.value;save()});
@@ -328,6 +369,10 @@ function summary(){
 }
 function share(){
   const s=summary();$('#sum').textContent=s;
+  const B=(k,en,v)=>`<div><span class="en">${k} · ${en}</span><b>${esc(v||'-')}</b></div>`;
+  $('#cards').innerHTML=[...st.items].sort((a,b)=>a.tooth-b.tooth).map(i=>`<div class="ic"><div class="top"><span class="tn"><span><small>치아 #</small>${esc(i.tooth)}</span></span><div><div class="en">제조사 · 시스템 / Brand · System</div><div class="sys">${esc(i.brand||'-')} ${esc(i.model||'')}</div></div></div>
+  <div class="bd">${B('직경×길이','Ø × L',i.dia?`Ø${i.dia}${i.len?' × '+i.len:''} mm`:'')}${B('유지 방식','Retention',i.ret)}${B('어버트먼트','Abutment',i.abut)}${B('스크류 드라이버','Driver',i.drv)}</div>
+  <div class="ft">보철 장착 ${i.pros?fmt(pd(i.pros)):'-'} · ${esc(i.clinic||'')}${i.torque?' · 토크 '+esc(i.torque)+' Ncm':''}</div></div>`).join('')||'<p class="mute">등록된 임플란트가 없어요.</p>';
   try{const q=qrcode(0,'L');qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];q.addData(s,'Byte');q.make();$('#qr').innerHTML=q.createImgTag(4,8)}
   catch(e){$('#qr').innerHTML='<span class="small" style="color:#5b6678">QR을 만들 수 없어요. 요약 복사를 써 주세요.</span>'}
 }
@@ -362,7 +407,7 @@ function render(){gcal();$('#who').textContent=`${CL.name} · 임플란트 ${st.
 const A=window.Android;
 let CL={name:'광명부부치과',url:'..',phone:'054-371-0275'};
 try{if(A)CL=Object.assign(CL,JSON.parse(A.clinic()))}catch(e){}
-$('#cName').textContent=CL.name;$('#cPhone').textContent=CL.phone||'번호 미등록';
+$('#cName').textContent=CL.name;try{const lg=document.querySelector('header .logo').cloneNode(true);document.querySelector('.clin').prepend(lg)}catch(e){}$('#cPhone').textContent=CL.phone||'번호 미등록';
 const home=p=>{if(A)A.openHomepage(p||'');else if(CL.url)location.href=CL.url+(p?'/'+p:'')};
 /* 웹앱: 우리 치과 링크는 실제 주소로 바로 열림 */
 /* 달력(.ics)과 구글 캘린더 */
@@ -370,16 +415,18 @@ const pad=n=>String(n).padStart(2,'0');
 const icsTxt=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 const icsDT=(d,h)=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(h)}0000`;
 function upcoming(n){return allEvents().filter(e=>e.d>=today).slice(0,n)}
-$('#icsBtn').addEventListener('click',()=>{
-  const ev=upcoming(12);if(!ev.length){toast('넣을 점검 일정이 없어요');return}
+let upList=[];
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('.cal1');if(b){const ev=upList[+b.dataset.ev];if(ev)ics([ev],`임플란트_점검_${fmt(ev.d)}.ics`)}});
+$('#icsBtn').addEventListener('click',()=>{const ev=upcoming(12);if(!ev.length){toast('넣을 점검 일정이 없어요');return}ics(ev,'임플란트_점검일정.ics')});
+function ics(ev,name){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//gmbubu//implant//KO','CALSCALE:GREGORIAN'];
   ev.forEach((e,i)=>{L.push('BEGIN:VEVENT',`UID:gmbubu-${icsDT(e.d,10)}-${e.it.tooth}-${i}@cheongdo-bubu-dental`,`DTSTAMP:${icsDT(today,0)}`,`DTSTART:${icsDT(e.d,10)}`,`DTEND:${icsDT(e.d,11)}`,
     'SUMMARY:'+icsTxt(`임플란트 점검 (${e.it.tooth}번) · ${CL.name}`),'DESCRIPTION:'+icsTxt(`${e.w}. ${e.c}. 예약 ${CL.phone}`),'LOCATION:'+icsTxt('경북 청도군 청도읍 청화로 149'),
     'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:다음 주 임플란트 점검','TRIGGER:-P7D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:오늘 임플란트 점검','TRIGGER:-PT1H','END:VALARM','END:VEVENT')});
   L.push('END:VCALENDAR');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='임플란트_점검일정.ics';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
   toast('달력 파일을 받았어요. 열어서 「추가」를 누르세요');
-});
+}
 function gcal(){const e=upcoming(1)[0];const b=$('#gcalBtn');if(!e){b.hidden=true;return}b.hidden=false;
   b.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(`임플란트 점검 (${e.it.tooth}번) · ${CL.name}`)+'&dates='+icsDT(e.d,10)+'/'+icsDT(e.d,11)+'&ctz=Asia/Seoul&details='+encodeURIComponent(`${e.w}. ${e.c}. 예약 ${CL.phone}`)+'&location='+encodeURIComponent('경북 청도군 청도읍 청화로 149')}
 /* 주소에 담겨 온 치과 기록(#d=) 받기: 이 부분은 서버로 전송되지 않음 */
