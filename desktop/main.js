@@ -48,6 +48,10 @@ function writeData(d) {
 ipcMain.handle('load', () => readData());
 ipcMain.handle('save', (_e, d) => writeData(d));
 ipcMain.handle('qr', (_e, text) => QRCode.toDataURL(text, { errorCorrectionLevel: 'L', margin: 2, width: 520 }));
+// 임플란트 카드 인쇄: 지금 화면의 인쇄용 영역만 윈도우 인쇄 창으로 보냄
+ipcMain.handle('print', (e) => new Promise((resolve) => {
+  e.sender.print({ silent: false, printBackground: true }, (ok, reason) => resolve({ ok, reason }));
+}));
 ipcMain.handle('info', () => ({ dataFile: dataFile(), autoDir: autoDir(), version: app.getVersion() }));
 
 ipcMain.handle('backup', async (e) => {

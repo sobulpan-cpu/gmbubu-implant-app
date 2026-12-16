@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('desk', {
   save: (d) => ipcRenderer.invoke('save', d),
   qr: (text) => ipcRenderer.invoke('qr', text),
   info: () => ipcRenderer.invoke('info'),
+  print: () => ipcRenderer.invoke('print'),
   backup: () => ipcRenderer.invoke('backup'),
   restore: () => ipcRenderer.invoke('restore')
 });
