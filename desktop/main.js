@@ -87,7 +87,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1360,
     height: 880,
-    minWidth: 1100,
+    minWidth: 900,
     minHeight: 700,
     title: '광명부부치과 임플란트 관리',
     icon: path.join(__dirname, 'icon.png'),
@@ -99,10 +99,20 @@ function createWindow() {
     }
   });
   Menu.setApplicationMenu(null);
+  win.maximize();
   win.loadFile('index.html');
   // 외부 링크는 앱 안에서 열지 않음
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
 
-app.whenReady().then(createWindow);
+// 프로그램이 두 개 열리면 기록이 서로 덮어쓸 수 있으므로 하나만 열리게 함
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const w = BrowserWindow.getAllWindows()[0];
+    if (w) { if (w.isMinimized()) w.restore(); w.focus(); }
+  });
+  app.whenReady().then(createWindow);
+}
 app.on('window-all-closed', () => app.quit());
