@@ -311,8 +311,8 @@ function renderEditor(){
     <div class="risk">${RISK.map(([k,l])=>`<label class="chk"><input type="checkbox" data-risk="${k}" ${p.risk?.[k]?'checked':''}>${l}</label>`).join('')}${p.risk?.etc?`<input data-f="riskNote" value="${esc(p.riskNote||'')}" placeholder="기타 위험 요인 (예: 골다공증 약 복용)" maxlength="60" style="flex:1 1 260px;width:auto">`:''}<span class="small mute" style="align-self:center">${high(p)?'<span class="hi">고위험</span> · 2년째부터 3개월마다':'저위험 · 2년째부터 6개월마다'}</span></div></div>
     <div class="sec"><h3>임플란트 ${(p.implants||[]).length}개</h3>${imps}<button class="btn" id="addImp">+ 임플란트 추가</button>
     <p class="small mute" style="margin:12px 0 0"><span class="req">*</span> 표시는 다른 치과에서 꼭 필요한 칸입니다. LOT 등은 종이 차트 스티커가 원본이라 비워도 됩니다.</p></div>
-    <div class="sec"><h3>자주 쓰는 제품 버튼 관리</h3><p class="small mute" style="margin:0">버튼을 누르면 제조사·제품군·크기가 한 번에 채워집니다. 드라이버나 토크는 제조사 자료로 확인한 값만 넣어 저장하세요.</p>
-    <div class="premgr">${(db.presets||[]).map((pr,k)=>`<span>${esc(pr.name)}${pr.drv?' · '+esc(pr.drv):''}<button data-delpre="${k}" aria-label="${esc(pr.name)} 버튼 지우기">×</button></span>`).join('')||'<span class="small mute" style="border:0">없음</span>'}</div></div>`;
+    <div class="sec"><h3>자주 쓰는 제품 버튼 목록</h3><p class="small mute" style="margin:0">여기서는 <b>지우기만</b> 할 수 있어요. 버튼은 각 임플란트 칸 맨 위 「자주 쓰는 제품」 줄에서 누르세요. 새 버튼은 칸을 채운 뒤 「이 칸을 제품 버튼으로 저장」으로 만듭니다. 드라이버·토크는 제조사 자료로 확인한 값만 넣으세요.</p>
+    <div class="premgr">${(db.presets||[]).map((pr,k)=>`<span>${esc(pr.name)}${[pr.abut,pr.ret,pr.drv&&'드라이버 '+pr.drv,pr.torque&&'토크 '+pr.torque].filter(Boolean).map(x=>' · '+esc(x)).join('')}<button data-delpre="${k}" aria-label="${esc(pr.name)} 버튼 지우기">×</button></span>`).join('')||'<span class="small mute" style="border:0">없음</span>'}</div></div>`;
 }
 let delArm=null;
 $('#editor').addEventListener('input',e=>{const p=db.patients.find(x=>x.id===sel);if(!p)return;const t=e.target;
