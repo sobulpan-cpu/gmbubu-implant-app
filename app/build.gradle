@@ -7,7 +7,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'kr.gmbubu.implant'
+        applicationId 'app.netlify.cheongdobubudental'  // Play Console에 등록된 앱 이름 (홈페이지 주소에서 정해짐)
         minSdk 26
         targetSdk 36
         versionCode 7
