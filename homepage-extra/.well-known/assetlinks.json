@@ -1,12 +1,17 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.netlify.cheongdobubudental",
-    "sha256_cert_fingerprints": [
-      "C3:3A:A0:20:F3:A0:E0:56:91:5F:01:54:F6:20:B8:30:84:A9:4C:19:04:70:B7:41:86:23:8F:C3:62:5F:39:46",
-      "A5:1E:FD:03:BE:06:ED:56:E9:31:4B:8B:55:CB:8D:F8:5E:20:1A:C2:56:C6:D8:2F:0B:BB:30:7D:C1:E8:BA:B7",
-      "F4:11:5E:47:C6:07:75:59:B9:5C:63:C8:C4:A1:37:6C:1B:E3:CB:16:BF:3A:33:A4:76:C2:48:D9:7F:89:1D:C1"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.cheongdobubudental",
+      "sha256_cert_fingerprints": [
+        "FB:4B:91:77:B7:42:81:DE:E7:3F:A2:2A:88:27:FE:E2:D6:27:F3:32:4F:C9:79:BB:C7:D4:97:19:AD:2B:E8:D6",
+        "C3:3A:A0:20:F3:A0:E0:56:91:5F:01:54:F6:20:B8:30:84:A9:4C:19:04:70:B7:41:86:23:8F:C3:62:5F:39:46",
+        "A5:1E:FD:03:BE:06:ED:56:E9:31:4B:8B:55:CB:8D:F8:5E:20:1A:C2:56:C6:D8:2F:0B:BB:30:7D:C1:E8:BA:B7",
+        "F4:11:5E:47:C6:07:75:59:B9:5C:63:C8:C4:A1:37:6C:1B:E3:CB:16:BF:3A:33:A4:76:C2:48:D9:7F:89:1D:C1"
+      ]
+    }
   }
-}]
+]
