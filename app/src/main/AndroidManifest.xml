@@ -31,10 +31,18 @@
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 치과 QR(홈페이지 /app/ 주소)을 휴대폰 카메라로 찍으면, 앱이 깔려 있을 때 브라우저 대신 앱이 바로 열림 -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="cheongdo-bubu-dental.netlify.app" android:pathPrefix="/app" />
             </intent-filter>
         </activity>
 

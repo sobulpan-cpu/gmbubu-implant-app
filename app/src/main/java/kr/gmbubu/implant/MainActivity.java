@@ -31,6 +31,8 @@ public class MainActivity extends Activity {
 
     private static final int REQ_NOTI = 10;
     private WebView web;
+    private boolean pageReady = false;
+    private String pendingLink = null;   // 치과 QR 주소로 앱이 열렸을 때 넘길 기록 주소
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +48,12 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
 
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pageReady = true;
+                deliverLink();
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
@@ -69,9 +77,35 @@ public class MainActivity extends Activity {
                     () -> { if (web.canGoBack()) web.goBack(); else finish(); });
         }
         web.addJavascriptInterface(new Bridge(), "Android");
+        takeLink(getIntent());
         web.loadUrl("file:///android_asset/www/index.html");
 
         askNotificationPermission();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeLink(intent);
+        deliverLink();
+    }
+
+    /** 홈페이지 /app/#d=... 주소로 열렸으면 기록 부분을 기억해 둠 (우리 홈페이지 주소만 받음) */
+    private void takeLink(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri u = intent.getData();
+        if (u == null || !"https".equals(u.getScheme()) || !Clinic.HOMEPAGE_HOST.equals(u.getHost())) return;
+        String frag = u.getEncodedFragment();
+        if (frag != null && frag.startsWith("d=")) pendingLink = u.toString();
+    }
+
+    /** 수첩 화면이 준비되면 기록 주소를 window.onQr 로 넘김 (QR을 앱 안에서 찍은 것과 같게 처리) */
+    private void deliverLink() {
+        if (!pageReady || pendingLink == null || web == null) return;
+        String link = pendingLink;
+        pendingLink = null;
+        web.evaluateJavascript("window.onQr&&window.onQr(" + JSONObject.quote(link) + ")", null);
     }
 
     private void askNotificationPermission() {
